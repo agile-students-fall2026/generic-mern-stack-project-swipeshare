@@ -11,7 +11,12 @@ const MyListings = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await fetch("/api/me/listings");
+        const res = await fetch("/api/me/listings", {
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+          },
+        });
         if (!res.ok) {
           toast.add({
             type: "error",

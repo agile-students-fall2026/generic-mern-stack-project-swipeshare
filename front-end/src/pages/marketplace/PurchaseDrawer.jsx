@@ -63,18 +63,25 @@ const PurchaseDrawer = ({ listing }) => {
   async function purchase() {
     setSubmitting(true);
     try {
+      console.log("1111111111111")
+      console.log(listing)
       const res = await fetch("/api/purchases", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token")}`
+        },
         body: JSON.stringify({
-          listingId: listing.id,
+          listingId: listing._id,
           diningHallId: hallId ?? undefined,
           meetAt: meetAt ?? undefined,
         }),
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
-      navigate(`/purchases/${json.id}`, { replace: true });
+      console.log('3333')
+      console.log(json)
+      navigate(`/purchases/${json._id}`, { replace: true });
     } catch (e) {
       toast.add({ type: "error", description: e.message });
     } finally {
@@ -110,14 +117,14 @@ const PurchaseDrawer = ({ listing }) => {
             {inPerson &&
               listing.diningHalls.map((hall) => (
                 <HallOption
-                  key={hall.id}
+                  key={hall._id}
                   name={hall.name}
                   address={[hall.street, hall.detail]
                     .filter(Boolean)
                     .join(" · ")}
                   image={hall.image}
-                  selected={hallId === hall.id}
-                  onSelect={() => setHallId(hall.id)}
+                  selected={hallId === hall._id}
+                  onSelect={() => setHallId(hall._id)}
                 />
               ))}
             {inPerson && (

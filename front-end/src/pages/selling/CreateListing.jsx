@@ -90,7 +90,10 @@ const CreateListing = () => {
     try {
       const res = await fetch("/api/listings", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token")}`
+        },
         body: JSON.stringify({
           fulfillment,
           price: Math.round(Number(price) * 100),
@@ -102,7 +105,7 @@ const CreateListing = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
-      navigate(`/my-listings/${json.id}`, { replace: true });
+      navigate(`/my-listings/${json._id}`, { replace: true });
     } catch (e) {
       toast.add({ type: "error", description: e.message });
     } finally {
@@ -182,14 +185,14 @@ const CreateListing = () => {
                 <div className="min-h-0 flex-1 overflow-y-auto border-t">
                   {halls.map((hall) => (
                     <HallOption
-                      key={hall.id}
+                      key={hall._id}
                       name={hall.name}
                       address={[hall.street, hall.detail]
                         .filter(Boolean)
                         .join(" · ")}
                       image={hall.image}
-                      selected={hallIds.includes(hall.id)}
-                      onSelect={() => setHallIds(toggle(hallIds, hall.id))}
+                      selected={hallIds.includes(hall._id)}
+                      onSelect={() => setHallIds(toggle(hallIds, hall._id))}
                     />
                   ))}
                 </div>

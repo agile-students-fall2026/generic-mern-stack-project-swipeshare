@@ -71,7 +71,7 @@ const reviewSchema = new mongoose.Schema({
     type: mongoose.Schema.Types.ObjectId,
     ref: 'user'
   },
-  purchase: {
+  purchaseId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: 'purchase'
   },

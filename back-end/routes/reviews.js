@@ -2,7 +2,7 @@ import express from "express";
 import { createReviewSchema, errorMessage } from "../../shared/schemas.js";
 import { getCurrentUser } from "../lib/authhelper.js";
 import { mongoose } from "mongoose";
-import { reviewSchema, purchaseSchema, userSchema } from "../lib/db.js";
+import { reviewSchema, purchaseSchema, userSchema, listingSchema } from "../lib/db.js";
 
 const router = express.Router();
 
@@ -11,17 +11,24 @@ router.post("/api/review", async (req, res) => {
   if (!result.success) {
     return res.status(400).json({ message: errorMessage(result.error) });
   }
-  const currUser = getCurrentUser(req.headers.authorization);
+  const currUser = await getCurrentUser(req.headers.authorization);
   if (!currUser) {
     return res.status(401).json({ message: "Unauthorized" });
   }
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
-  const targetPurchase = dbPurchaseModel.findOne({ _id: result.data.purchaseId }).exec();
-  const target = targetPurchase.seller.equals(currUser._id) ? targetPurchase.buyer : targetPurchase.seller;
   const dbReviewModel = mongoose.models.review || mongoose.model('review', reviewSchema);
+  const dbUserModel = mongoose.models.user || mongoose.model('user', userSchema);
+  const dbListingModel = mongoose.models.listing || mongoose.model('listing', listingSchema);
+  const targetPurchase = await dbPurchaseModel.findOne({ _id: result.data.purchaseId }).populate({
+    'path': 'listingId', 'model': 'listing',
+    populate: {
+      'path': 'seller', 'model': 'user'
+    }
+  })
+  const target = targetPurchase.listingId.seller._id == currUser._id ? targetPurchase.buyer : targetPurchase.listingId.seller._id;
   const review = new dbReviewModel({
     author: currUser._id,
-    target: target._id,
+    target: target,
     purchaseId: result.data.purchaseId,
     rating: result.data.rating,
     comment: result.data.comment,

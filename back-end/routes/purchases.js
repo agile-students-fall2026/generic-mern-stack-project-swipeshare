@@ -1,14 +1,14 @@
 import express from "express";
 import { purchaseData } from "../data.js";
 import { mongoose } from "mongoose";
-import { purchaseSchema, userSchema, listingSchema } from "../lib/db.js";
+import { purchaseSchema, userSchema, listingSchema, locationSchema } from "../lib/db.js";
 import { createPurchaseSchema } from "../../shared/schemas.js";
 import { getCurrentUser } from "../lib/authhelper.js";
 
 const router = express.Router();
 
 router.post("/api/purchases", async (req, res) => {
-  const currUser = getCurrentUser(req.headers.authorization);
+  const currUser = await getCurrentUser(req.headers.authorization);
   if (!currUser) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -27,10 +27,11 @@ router.post("/api/purchases", async (req, res) => {
     return res.status(404).json({ message: "Seller not found" });
   }
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
+  console.log(currUser);
   const purchase = new dbPurchaseModel({
     listingId: result.data.listingId,
     buyer: currUser._id,
-    diningHall: result.data.diningHall,
+    diningHall: result.data.diningHallId,
     meetAt: result.data.meetAt,
     status: "pending",
     createdAt: new Date().toISOString(),
@@ -58,36 +59,13 @@ router.post("/api/purchases", async (req, res) => {
   return res.status(201).json(toReturn);
 });
 
-// meetat status createdat id
-
-// {
-//     id: "p1",
-//     listingId: "l2",
-//     fulfillment: "in_person",
-//     seller: {
-//       id: "s2",
-//       firstName: "Sherry",
-//       lastInitial: "T",
-//       rating: 4.3,
-//       avatarUrl: "https://picsum.photos/seed/s2/200",
-//       phone: "212-555-0102",
-//     },
-//     buyer: { ...currentUser, phone: "212-555-0100" },
-//     price: 700,
-//     paymentMethods: ["venmo", "cash"],
-//     paymentInfo: "Venmo @sherry-t",
-//     diningHall: halls("Lipton")[0],
-//     meetAt: minutesFromNow(30),
-//     status: "pending",
-//     createdAt: minutesFromNow(-5),
-//   },
-
 router.get("/api/purchases/:id", async (req, res) => {
   // const purchase = purchaseData.find((p) => p.id === req.params.id);
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
   const dbUserModel = mongoose.models.user || mongoose.model('user', userSchema);
   const dbListingModel = mongoose.models.listing || mongoose.model('listing', listingSchema);
-  const purchase = await dbPurchaseModel.findOne({ _id: req.params.id }).populate('buyer').populate({
+  const dbLocationModel = mongoose.models.location || mongoose.model('location', locationSchema);
+  const purchase = await dbPurchaseModel.findOne({ _id: req.params.id }).populate('buyer').populate('diningHall').populate({
     'path': 'listingId', 'model': 'listing',
     populate: {
       'path': 'seller', 'model': 'user'
@@ -97,24 +75,24 @@ router.get("/api/purchases/:id", async (req, res) => {
   return res.json(purchase);
 });
 
-router.post("/api/purchases/:id/complete", (req, res) => {
+router.post("/api/purchases/:id/complete", async (req, res) => {
   // const purchase = purchaseData.find((p) => p.id === req.params.id);
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
-  const purchase = dbPurchaseModel.findOne({ _id: req.params.id }).exec();
+  const purchase = await dbPurchaseModel.findOne({ _id: req.params.id }).exec();
   if (!purchase) return res.status(404).json({ message: "Purchase not found" });
   purchase.status = "completed";
-  purchase.save();
-  return res.json({ ...purchase, status: "completed" });
+  await purchase.save();
+  return res.json(purchase);
 });
 
-router.post("/api/purchases/:id/cancel", (req, res) => {
+router.post("/api/purchases/:id/cancel", async (req, res) => {
   // const purchase = purchaseData.find((p) => p.id === req.params.id);
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
-  const purchase = dbPurchaseModel.findOne({ _id: req.params.id }).exec();
+  const purchase = await dbPurchaseModel.findOne({ _id: req.params.id }).exec();
   if (!purchase) return res.status(404).json({ message: "Purchase not found" });
   purchase.status = "cancelled";
-  purchase.save();
-  return res.json({ ...purchase, status: "cancelled" });
+  await purchase.save();
+  return res.json(purchase);
 });
 
 export default router;

@@ -65,7 +65,10 @@ const PurchaseDrawer = ({ listing }) => {
     try {
       const res = await fetch("/api/purchases", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${localStorage.getItem("token")}`
+        },
         body: JSON.stringify({
           listingId: listing.id,
           diningHallId: hallId ?? undefined,

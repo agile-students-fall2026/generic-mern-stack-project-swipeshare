@@ -2,6 +2,9 @@ import express from "express";
 import { locations } from "../../shared/locations.js";
 import { createListingSchema, errorMessage } from "../../shared/schemas.js";
 import { currentUser, listingData, purchaseData } from "../data.js";
+import jwt from "jsonwebtoken";
+import { mongoose } from "mongoose";
+import { userSchema } from "../lib/db.js";
 
 const router = express.Router();
 

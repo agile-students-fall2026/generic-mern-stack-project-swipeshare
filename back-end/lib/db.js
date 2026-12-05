@@ -51,4 +51,13 @@ const userSchema = new mongoose.Schema({
   lastLogin: Date,
 });
 
-export { purchaseSchema, listingSchema, userSchema };
+const reviewSchema = new mongoose.Schema({
+  author: mongoose.Schema.Types.ObjectId,
+  target: mongoose.Schema.Types.ObjectId,
+  purchase: mongoose.Schema.Types.ObjectId,
+  rating: Number,
+  comment: String,
+  createdAt: Date,
+});
+
+export { purchaseSchema, listingSchema, userSchema, reviewSchema };

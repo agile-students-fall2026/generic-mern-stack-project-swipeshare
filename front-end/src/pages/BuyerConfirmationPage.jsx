@@ -56,7 +56,8 @@ function BuyerConfirmationPage() {
         return;
       }
       r.json().then((data) => {
-        navigate(`/purchases/${data.id}/rate`, { replace: true });
+        console.log("Purchase marked as complete:", data);
+        navigate(`/purchases/${data._id}/rate`, { replace: true });
       });
     });
   }
@@ -104,7 +105,7 @@ function BuyerConfirmationPage() {
       r.json().then((purchaseDetails) => {
         console.log(purchaseDetails);
         let paymentTypeString = "";
-        let paymentMethods = purchaseDetails.paymentMethods
+        let paymentMethods = purchaseDetails.listingId.paymentMethods
           .map((method) =>
             (method.charAt(0).toUpperCase() + method.slice(1)).replace(
               "_c",
@@ -113,14 +114,14 @@ function BuyerConfirmationPage() {
           )
           .join(", ");
 
-        if (purchaseDetails.paymentMethods.length > 2) {
+        if (purchaseDetails.listingId.paymentMethods.length > 2) {
           // insert "or"
           let lastCommaIndex = paymentMethods.lastIndexOf(",");
           paymentTypeString =
             paymentMethods.substring(0, lastCommaIndex) +
             ", or" +
             paymentMethods.substring(lastCommaIndex + 1);
-        } else if (purchaseDetails.paymentMethods.length === 2) {
+        } else if (purchaseDetails.listingId.paymentMethods.length === 2) {
           let lastCommaIndex = paymentMethods.lastIndexOf(",");
           paymentTypeString =
             paymentMethods.substring(0, lastCommaIndex) +
@@ -132,16 +133,16 @@ function BuyerConfirmationPage() {
 
         setData({
           sellerName:
-            purchaseDetails.seller.firstName +
+            purchaseDetails.listingId.seller.firstName +
             " " +
-            purchaseDetails.seller.lastInitial,
+            purchaseDetails.listingId.seller.lastInitial,
           meetupLocation: purchaseDetails.diningHall
             ? purchaseDetails.diningHall.name
             : "GrubHub",
           meetupTimeString: purchaseDetails.meetAt
             ? stringifyDate(purchaseDetails.meetAt)
             : "",
-          sellerPhone: purchaseDetails.seller.phone.replace("-", ""),
+          sellerPhone: purchaseDetails.listingId.seller.phone.replace("-", ""),
           paymentTypeString: paymentTypeString,
         });
       });

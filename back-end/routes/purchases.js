@@ -7,7 +7,7 @@ import { getCurrentUser } from "../lib/authhelper.js";
 
 const router = express.Router();
 
-router.post("/api/purchases", (req, res) => {
+router.post("/api/purchases", async (req, res) => {
   const currUser = getCurrentUser(req.headers.authorization);
   if (!currUser) {
     return res.status(401).json({ message: "Unauthorized" });
@@ -35,32 +35,85 @@ router.post("/api/purchases", (req, res) => {
     status: "pending",
     createdAt: new Date().toISOString(),
   });
-  purchase.save();
-  return res.status(201).json(purchaseData[0]);
+  await purchase.save();
+  const populatedData = await dbPurchaseModel.findOne({ _id: purchase._id }).populate('buyer').populate({
+    'path': 'listingId', 'model': 'listing',
+    populate: {
+      'path': 'seller', 'model': 'user'
+    }
+  }).exec();
+  const toReturn = {
+    _id: populatedData._id,
+    listingId: populatedData.listingId,
+    fulfillment: populatedData.listingId.fulfillment,
+    seller: populatedData.listingId.seller,
+    buyer: currUser,
+    price: populatedData.listingId.price,
+    paymentMethods: populatedData.listingId.paymentMethods,
+    diningHall: populatedData.diningHall,
+    meetAt: populatedData.meetAt,
+    status: populatedData.status,
+    createdAt: populatedData.createdAt,
+  };
+  return res.status(201).json(toReturn);
 });
 
-router.get("/api/purchases/:id", (req, res) => {
+// meetat status createdat id
+
+// {
+//     id: "p1",
+//     listingId: "l2",
+//     fulfillment: "in_person",
+//     seller: {
+//       id: "s2",
+//       firstName: "Sherry",
+//       lastInitial: "T",
+//       rating: 4.3,
+//       avatarUrl: "https://picsum.photos/seed/s2/200",
+//       phone: "212-555-0102",
+//     },
+//     buyer: { ...currentUser, phone: "212-555-0100" },
+//     price: 700,
+//     paymentMethods: ["venmo", "cash"],
+//     paymentInfo: "Venmo @sherry-t",
+//     diningHall: halls("Lipton")[0],
+//     meetAt: minutesFromNow(30),
+//     status: "pending",
+//     createdAt: minutesFromNow(-5),
+//   },
+
+router.get("/api/purchases/:id", async (req, res) => {
   // const purchase = purchaseData.find((p) => p.id === req.params.id);
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
-  if (!purchase) return res.status(404).json({ message: "Purchase not found" });
-  const purchase = dbPurchaseModel.findOne({ _id: req.params.id }).exec();
   const dbUserModel = mongoose.models.user || mongoose.model('user', userSchema);
-  const seller = dbUserModel.findOne({ _id: purchase.seller }).exec();
-  const buyer = dbUserModel.findOne({ _id: purchase.buyer }).exec();
-  purchase.seller = seller;
-  purchase.buyer = buyer;
+  const dbListingModel = mongoose.models.listing || mongoose.model('listing', listingSchema);
+  const purchase = await dbPurchaseModel.findOne({ _id: req.params.id }).populate('buyer').populate({
+    'path': 'listingId', 'model': 'listing',
+    populate: {
+      'path': 'seller', 'model': 'user'
+    }
+  }).exec();
+  if (!purchase) return res.status(404).json({ message: "Purchase not found" });
   return res.json(purchase);
 });
 
 router.post("/api/purchases/:id/complete", (req, res) => {
-  const purchase = purchaseData.find((p) => p.id === req.params.id);
+  // const purchase = purchaseData.find((p) => p.id === req.params.id);
+  const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
+  const purchase = dbPurchaseModel.findOne({ _id: req.params.id }).exec();
   if (!purchase) return res.status(404).json({ message: "Purchase not found" });
+  purchase.status = "completed";
+  purchase.save();
   return res.json({ ...purchase, status: "completed" });
 });
 
 router.post("/api/purchases/:id/cancel", (req, res) => {
-  const purchase = purchaseData.find((p) => p.id === req.params.id);
+  // const purchase = purchaseData.find((p) => p.id === req.params.id);
+  const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
+  const purchase = dbPurchaseModel.findOne({ _id: req.params.id }).exec();
   if (!purchase) return res.status(404).json({ message: "Purchase not found" });
+  purchase.status = "cancelled";
+  purchase.save();
   return res.json({ ...purchase, status: "cancelled" });
 });
 

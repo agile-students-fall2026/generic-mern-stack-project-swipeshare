@@ -12,9 +12,18 @@ export async function connect() {
 }
 
 const purchaseSchema = new mongoose.Schema({
-  listingId: mongoose.Schema.Types.ObjectId,
-  buyer: mongoose.Schema.Types.ObjectId,
-  diningHall: String,
+  listingId: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'listing'
+  },
+  buyer: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'user'
+  },
+  diningHall: {
+    type: String,
+    ref: 'location'
+  },
   meetAt: Date,
   status: String,
   createdAt: Date,
@@ -22,18 +31,24 @@ const purchaseSchema = new mongoose.Schema({
 
 const listingSchema = new mongoose.Schema({
   fulfillment: String,
-  seller: mongoose.Schema.Types.ObjectId,
+  seller: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'user'
+  },
   price: Number,
   paymentMethods: [String],
   status: String,
   createdAt: Date,
-  diningHalls: [String],
+  diningHalls: [{
+    type: String,
+    ref: 'location'
+  }],
   windows: [
-    {
-      start: Date,
-      end: Date,
-    },
-  ],
+  {
+    start: Date,
+    end: Date,
+  },
+],
 });
 
 const userSchema = new mongoose.Schema({
@@ -43,16 +58,38 @@ const userSchema = new mongoose.Schema({
   email: String,
   avatarUrl: String,
   rating: Number,
+  phone: String,
   lastLogin: Date,
 });
 
 const reviewSchema = new mongoose.Schema({
-  author: mongoose.Schema.Types.ObjectId,
-  target: mongoose.Schema.Types.ObjectId,
-  purchase: mongoose.Schema.Types.ObjectId,
+  author: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'user'
+  },
+  target: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'user'
+  },
+  purchase: {
+    type: mongoose.Schema.Types.ObjectId,
+    ref: 'purchase'
+  },
   rating: Number,
   comment: String,
   createdAt: Date,
 });
 
-export { purchaseSchema, listingSchema, userSchema, reviewSchema };
+const locationSchema = new mongoose.Schema({
+  _id: String,
+  name: String,
+  street: String,
+  detail: String,
+  city: String,
+  zip: String,
+  lat: Number,
+  lon: Number,
+  image: String,
+});
+
+export { purchaseSchema, listingSchema, userSchema, reviewSchema, locationSchema };

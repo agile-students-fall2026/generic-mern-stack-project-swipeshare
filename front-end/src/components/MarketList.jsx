@@ -29,9 +29,9 @@ const MarketList = ({
               : "Any GrubHub on-campus dining";
 
           return (
-            <Card key={listing.id} className="relative">
+            <Card key={listing._id} className="relative">
               <Link
-                to={`${basePath}/${listing.id}`}
+                to={`${basePath}/${listing._id}`}
                 className="absolute inset-0"
               />
               <CardHeader>

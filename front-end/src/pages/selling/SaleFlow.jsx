@@ -40,13 +40,13 @@ const SaleFlow = () => {
   async function updatePurchase(purchase, action) {
     setUpdating(true);
     try {
-      const res = await fetch(`/api/purchases/${purchase.id}/${action}`, {
+      const res = await fetch(`/api/purchases/${purchase._id}/${action}`, {
         method: "POST",
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
       if (action === "complete") {
-        navigate(`/purchases/${json.id}/rate`);
+        navigate(`/purchases/${json.listingId._id}/rate`);
         return;
       }
       setPurchases((prev) => prev.map((p) => (p.id === json.id ? json : p)));

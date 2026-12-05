@@ -13,12 +13,7 @@ export async function connect() {
 
 const purchaseSchema = new mongoose.Schema({
   listingId: mongoose.Schema.Types.ObjectId,
-  fulfillment: String,
-  seller: mongoose.Schema.Types.ObjectId,
   buyer: mongoose.Schema.Types.ObjectId,
-  price: Number,
-  paymentMethods: [String],
-  paymentInfo: String,
   diningHall: String,
   meetAt: Date,
   status: String,

@@ -36,10 +36,19 @@ router.get("/api/listings/:id", async (req, res) => {
   return res.json(listing);
 });
 
-router.get("/api/listings/:id/purchases", (req, res) => {
-  const purchases = purchaseData.filter((p) => p.listingId === req.params.id);
+router.get("/api/listings/:id/purchases", async (req, res) => {
+  const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
+  const dbListingModel = mongoose.models.listing || mongoose.model('listing', listingSchema);
+  const dbUserModel = mongoose.models.user || mongoose.model('user', userSchema);
+  const purchases = await dbPurchaseModel.find({ listingId: req.params.id }).populate('buyer').populate({
+    'path': 'listingId', 'model': 'listing',
+    populate: {
+      'path': 'seller', 'model': 'user'
+    }
+  }).exec();
   return res.json(purchases);
 });
+
 
 router.post("/api/listings", async (req, res) => {
   const currUser = await getCurrentUser(req.headers.authorization);
@@ -67,7 +76,7 @@ router.post("/api/listings", async (req, res) => {
       }
       : { quantity: body.quantity }),
   });
-  listing.save()
+  await listing.save()
   return res.status(201).json(listing);
 });
 

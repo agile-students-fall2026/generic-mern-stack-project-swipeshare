@@ -20,7 +20,6 @@ function BuyerConfirmationPage() {
   function stringifyDate(dateObj) {
     let nowTime = new Date();
     let scheduledDate = new Date(dateObj);
-    console.log(scheduledDate.toDateString());
     let distanceMs = scheduledDate - nowTime;
     let distanceHrs = Math.floor(distanceMs / (1000 * 60 * 60));
     let distanceMins = Math.floor(
@@ -56,7 +55,6 @@ function BuyerConfirmationPage() {
         return;
       }
       r.json().then((data) => {
-        console.log("Purchase marked as complete:", data);
         navigate(`/purchases/${data._id}/rate`, { replace: true });
       });
     });
@@ -103,7 +101,6 @@ function BuyerConfirmationPage() {
       }
 
       r.json().then((purchaseDetails) => {
-        console.log(purchaseDetails);
         let paymentTypeString = "";
         let paymentMethods = purchaseDetails.listingId.paymentMethods
           .map((method) =>

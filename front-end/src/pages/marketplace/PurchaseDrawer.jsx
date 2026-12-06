@@ -63,8 +63,6 @@ const PurchaseDrawer = ({ listing }) => {
   async function purchase() {
     setSubmitting(true);
     try {
-      console.log("1111111111111")
-      console.log(listing)
       const res = await fetch("/api/purchases", {
         method: "POST",
         headers: {
@@ -79,8 +77,6 @@ const PurchaseDrawer = ({ listing }) => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
-      console.log('3333')
-      console.log(json)
       navigate(`/purchases/${json._id}`, { replace: true });
     } catch (e) {
       toast.add({ type: "error", description: e.message });

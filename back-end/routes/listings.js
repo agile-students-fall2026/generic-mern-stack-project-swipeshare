@@ -21,17 +21,6 @@ router.get("/api/listings", async (req, res) => {
   return res.json(listings);
 });
 
-router.get("/api/test/populate", async (req, res) => {
-  mongoose.set('debug', true);
-  // console.log(await ({test: new mongoose.Schema.Types.ObjectId("5d477f3c1ca48e0934e57626")}).populate({'path': 'test', 'model': 'location'}).execPopulate());
-  const locationModel = mongoose.models.location || mongoose.model('location', locationSchema);
-  const userModel = mongoose.models.user || mongoose.model('user', userSchema);
-  console.log(await locationModel.findById("5d477f3c1ca48e0934e57626").exec());
-  const testObjId = "5d477f3c1ca48e0934e57626";
-  const populatedLocation = await locationModel.findOne({ _id: "5d477f3c1ca48e0934e57626" }).exec();
-  return res.json(populatedLocation);
-});
-
 router.get("/api/listings/:id", async (req, res) => {
   // const listing = listingData.find((l) => l.id === req.params.id);
   const dbListingModel = mongoose.models.listing || mongoose.model('listing', listingSchema);
@@ -57,7 +46,6 @@ router.post("/api/listings", async (req, res) => {
   if (!currUser) {
     return res.status(401).json({ message: "Unauthorized" });
   }
-  console.log("Current user:", currUser);
   const result = createListingSchema.safeParse(req.body);
   if (!result.success) {
     return res.status(400).json({ message: errorMessage(result.error) });

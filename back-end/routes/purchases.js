@@ -27,7 +27,6 @@ router.post("/api/purchases", async (req, res) => {
     return res.status(404).json({ message: "Seller not found" });
   }
   const dbPurchaseModel = mongoose.models.purchase || mongoose.model('purchase', purchaseSchema);
-  console.log(currUser);
   const purchase = new dbPurchaseModel({
     listingId: result.data.listingId,
     buyer: currUser._id,

@@ -185,14 +185,14 @@ const CreateListing = () => {
                 <div className="min-h-0 flex-1 overflow-y-auto border-t">
                   {halls.map((hall) => (
                     <HallOption
-                      key={hall._id}
+                      key={hall.id}
                       name={hall.name}
                       address={[hall.street, hall.detail]
                         .filter(Boolean)
                         .join(" · ")}
                       image={hall.image}
-                      selected={hallIds.includes(hall._id)}
-                      onSelect={() => setHallIds(toggle(hallIds, hall._id))}
+                      selected={hallIds.includes(hall.id)}
+                      onSelect={() => setHallIds(toggle(hallIds, hall.id))}
                     />
                   ))}
                 </div>

@@ -27,7 +27,6 @@ const MarketList = ({
             listing.fulfillment === "in_person"
               ? listing.diningHalls.map((h) => h.name).join(", ")
               : "Any GrubHub on-campus dining";
-
           return (
             <Card key={listing._id} className="relative">
               <Link

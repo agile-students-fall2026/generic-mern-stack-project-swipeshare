@@ -33,7 +33,13 @@ router.post("/api/review", async (req, res) => {
     rating: result.data.rating,
     comment: result.data.comment,
   });
-  review.save();
+  await review.save();
+  // get average rating of target user and update their rating
+  const reviews = await dbReviewModel.find({ target: target, rating: { $ne: -1 } }).exec();
+  const avgRating = reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length;
+  const targetUser = await dbUserModel.findOne({ _id: target }).exec();
+  targetUser.rating = (avgRating / 2).toFixed(2);
+  await targetUser.save();
   res.status(201).json({});
 });
 

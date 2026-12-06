@@ -48,7 +48,7 @@ const SaleFlow = () => {
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
       if (action === "complete") {
-        navigate(`/purchases/${json.listingId._id}/rate`);
+        navigate(`/purchases/${json._id}/rate`);
         return;
       }
       setPurchases((prev) => prev.map((p) => (p.id === json.id ? json : p)));

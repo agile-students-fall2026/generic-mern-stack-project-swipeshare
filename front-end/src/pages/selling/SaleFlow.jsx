@@ -78,7 +78,7 @@ const SaleFlow = () => {
   const sales = purchases.filter((p) => p.status !== "cancelled");
   const onMarket = listing.status === "active";
 
-  console.log(sales)
+  console.log(sales);
 
   return (
     <>

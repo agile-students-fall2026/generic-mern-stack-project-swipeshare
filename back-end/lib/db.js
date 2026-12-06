@@ -14,15 +14,15 @@ export async function connect() {
 const purchaseSchema = new mongoose.Schema({
   listingId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'listing'
+    ref: "listing",
   },
   buyer: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'user'
+    ref: "user",
   },
   diningHall: {
     type: String,
-    ref: 'location'
+    ref: "location",
   },
   meetAt: Date,
   status: String,
@@ -33,22 +33,24 @@ const listingSchema = new mongoose.Schema({
   fulfillment: String,
   seller: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'user'
+    ref: "user",
   },
   price: Number,
   paymentMethods: [String],
   status: String,
   createdAt: Date,
-  diningHalls: [{
-    type: String,
-    ref: 'location'
-  }],
+  diningHalls: [
+    {
+      type: String,
+      ref: "location",
+    },
+  ],
   windows: [
-  {
-    start: Date,
-    end: Date,
-  },
-],
+    {
+      start: Date,
+      end: Date,
+    },
+  ],
 });
 
 const userSchema = new mongoose.Schema({
@@ -65,15 +67,15 @@ const userSchema = new mongoose.Schema({
 const reviewSchema = new mongoose.Schema({
   author: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'user'
+    ref: "user",
   },
   target: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'user'
+    ref: "user",
   },
   purchaseId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'purchase'
+    ref: "purchase",
   },
   rating: Number,
   comment: String,
@@ -92,4 +94,10 @@ const locationSchema = new mongoose.Schema({
   image: String,
 });
 
-export { purchaseSchema, listingSchema, userSchema, reviewSchema, locationSchema };
+export {
+  purchaseSchema,
+  listingSchema,
+  userSchema,
+  reviewSchema,
+  locationSchema,
+};

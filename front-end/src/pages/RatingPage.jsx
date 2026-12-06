@@ -15,7 +15,7 @@ function RatingPage() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "Authorization": `Bearer ${localStorage.getItem("token")}`,
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
         purchaseId: id,
@@ -40,7 +40,7 @@ function RatingPage() {
         fetch("/api/me", {
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         }),
       ]);
@@ -53,7 +53,9 @@ function RatingPage() {
       // Sellers rate the buyer, buyers rate the seller.
       const other =
         // purchase.seller.id === me.id ? purchase.buyer : purchase.seller;
-        purchase.listingId.seller._id === me._id ? purchase.buyer : purchase.listingId.seller;
+        purchase.listingId.seller._id === me._id
+          ? purchase.buyer
+          : purchase.listingId.seller;
       setSlot(
         <p className="rate-name">
           {other.firstName} {other.lastInitial}.

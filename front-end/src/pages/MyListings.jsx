@@ -14,7 +14,7 @@ const MyListings = () => {
         const res = await fetch("/api/me/listings", {
           headers: {
             "Content-Type": "application/json",
-            "Authorization": `Bearer ${localStorage.getItem("token")}`,
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
           },
         });
         if (!res.ok) {

@@ -1,10 +1,10 @@
 import express from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
-import { currentUser } from "../data.js";
 import { mongoose } from "mongoose";
-import { userSchema } from "../lib/db.js";
+import { currentUser } from "../data.js";
 import { getCurrentUser } from "../lib/authhelper.js";
+import { userSchema } from "../lib/db.js";
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
@@ -47,7 +47,8 @@ router.post("/api/auth/login", async (req, res) => {
     { expiresIn: "7d" },
   );
 
-  const dbUserModel = mongoose.models.user || mongoose.model('user', userSchema);
+  const dbUserModel =
+    mongoose.models.user || mongoose.model("user", userSchema);
 
   const dbUser = await dbUserModel.findOne({ subId: user.id }).exec();
   if (!dbUser) {

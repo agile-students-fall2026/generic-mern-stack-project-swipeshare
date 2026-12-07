@@ -69,3 +69,6 @@ jobs:
             back-end/package.json
       - run: npm install
       - run: npm test --prefix back-end
+        env:
+          DB_URL: ${{ secrets.DB_URL }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET }}

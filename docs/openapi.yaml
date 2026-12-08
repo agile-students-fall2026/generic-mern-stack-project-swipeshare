@@ -34,7 +34,7 @@ paths:
               schema:
                 $ref: "#/components/schemas/LoginResponse"
         "400":
-          description: Missing Google credential
+          description: Request body is invalid (e.g. `credential` is missing or not a string)
           content:
             application/json:
               schema:
@@ -364,6 +364,13 @@ paths:
                 $ref: "#/components/schemas/Error"
 
 components:
+  securitySchemes:
+    bearerAuth:
+      description: "The JWT from `POST /api/auth/login`, sent as `Authorization: Bearer <token>`"
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+
   parameters:
     PurchaseId:
       name: id

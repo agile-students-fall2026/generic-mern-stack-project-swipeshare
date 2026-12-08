@@ -7,6 +7,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import { CheckIcon, MapPinIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 
@@ -17,7 +18,7 @@ const DiningHallFilter = ({ value, onChange }) => {
   useEffect(() => {
     async function fetchHalls() {
       try {
-        const res = await fetch("/api/dining-halls");
+        const res = await authFetch("/api/dining-halls");
         if (!res.ok) throw new Error((await res.json())?.message);
         setHalls(await res.json());
       } catch (e) {

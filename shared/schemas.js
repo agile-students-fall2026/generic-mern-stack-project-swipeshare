@@ -171,6 +171,12 @@ export const createReviewSchema = z.object({
   comment: z.string().optional(),
 });
 
+export const loginSchema = z.object({
+  credential: z
+    .string("Missing Google credential")
+    .min(1, "Missing Google credential"),
+});
+
 export function errorMessage(error) {
   return error.issues[0]?.message ?? "Invalid request";
 }

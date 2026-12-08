@@ -1,6 +1,7 @@
 import express from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
+import { errorMessage, loginSchema } from "../../shared/schemas.js";
 import { currentUser } from "../data.js";
 
 const router = express.Router();
@@ -12,10 +13,11 @@ const googleClient = new OAuth2Client();
 // so Google already blocks everyone else. Users aren't saved yet since we
 // don't have a database.
 router.post("/api/auth/login", async (req, res) => {
-  const credential = req.body?.credential;
-  if (!credential) {
-    return res.status(400).json({ message: "Missing Google credential" });
+  const result = loginSchema.safeParse(req.body ?? {});
+  if (!result.success) {
+    return res.status(400).json({ message: errorMessage(result.error) });
   }
+  const { credential } = result.data;
 
   let profile;
   try {

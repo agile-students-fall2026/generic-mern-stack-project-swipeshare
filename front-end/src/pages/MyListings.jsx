@@ -1,5 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Header } from "../components/Header";
@@ -11,7 +12,7 @@ const MyListings = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await fetch("/api/me/listings");
+        const res = await authFetch("/api/me/listings");
         if (!res.ok) {
           toast.add({
             type: "error",

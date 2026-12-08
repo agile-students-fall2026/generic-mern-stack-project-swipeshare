@@ -12,6 +12,16 @@ describe("POST /api/auth/login", () => {
     expect(res.body.message).to.be.a("string");
   });
 
+  it("returns 400 when the credential is empty or not a string", async () => {
+    for (const credential of ["", 123]) {
+      const res = await request(app)
+        .post("/api/auth/login")
+        .send({ credential });
+      expect(res.status).to.equal(400);
+      expect(res.body.message).to.equal("Missing Google credential");
+    }
+  });
+
   it("returns 401 for a fake Google credential", async () => {
     const res = await request(app)
       .post("/api/auth/login")

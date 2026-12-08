@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import {
   displayPaymentMethods,
   displayPrice,
@@ -22,9 +23,9 @@ const SaleFlow = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const listingRes = await fetch(`/api/listings/${id}`);
+        const listingRes = await authFetch(`/api/listings/${id}`);
         if (!listingRes.ok) throw new Error((await listingRes.json())?.message);
-        const purchasesRes = await fetch(`/api/listings/${id}/purchases`);
+        const purchasesRes = await authFetch(`/api/listings/${id}/purchases`);
         if (!purchasesRes.ok)
           throw new Error((await purchasesRes.json())?.message);
         setListing(await listingRes.json());
@@ -40,7 +41,7 @@ const SaleFlow = () => {
   async function updatePurchase(purchase, action) {
     setUpdating(true);
     try {
-      const res = await fetch(`/api/purchases/${purchase.id}/${action}`, {
+      const res = await authFetch(`/api/purchases/${purchase.id}/${action}`, {
         method: "POST",
       });
       const json = await res.json();
@@ -51,7 +52,7 @@ const SaleFlow = () => {
       }
       setPurchases((prev) => prev.map((p) => (p.id === json.id ? json : p)));
       if (action === "cancel") {
-        const listingRes = await fetch(`/api/listings/${id}`);
+        const listingRes = await authFetch(`/api/listings/${id}`);
         if (listingRes.ok) setListing(await listingRes.json());
       }
     } catch (e) {

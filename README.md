@@ -6,6 +6,12 @@
 npm install
 ```
 
+### Environment variables
+
+The front end and back end each read their **own** `.env` file, so you need two files: `front-end/.env` and `back-end/.env`. A single `.env` in the project root will **not** be picked up by either app.
+
+Create both files from the examples:
+
 ```bash
 cp front-end/.env.example front-end/.env
 ```
@@ -14,17 +20,45 @@ cp front-end/.env.example front-end/.env
 cp back-end/.env.example back-end/.env
 ```
 
+Then fill in the values:
+
+**`front-end/.env`**
+
+| Variable                | Description                                                                 |
+| ----------------------- | --------------------------------------------------------------------------- |
+| `VITE_ENABLE_MOCKS`     | `true` to use the mock backend, otherwise leave empty or `false`            |
+| `VITE_GOOGLE_CLIENT_ID` | Google OAuth client ID (must be the same value as `GOOGLE_CLIENT_ID` below) |
+
+**`back-end/.env`**
+
+| Variable           | Description                                                   |
+| ------------------ | ------------------------------------------------------------- |
+| `PORT`             | Port for the back-end server (default `1234`)                 |
+| `GOOGLE_CLIENT_ID` | Google OAuth client ID                                        |
+| `JWT_SECRET`       | Any long random string used to sign login tokens              |
+| `DB_URL`           | MongoDB connection string (the server won't start without it) |
+
+Google sign-in only works from origins listed under **Authorized JavaScript origins** for the OAuth client in Google Cloud Console. Open the app at `http://localhost:5173` (the Vite default), and make sure that URL is on the list.
+
+### Run the app
+
+This starts the front end and back end together:
+
 ```bash
 npm run dev
 ```
 
-To run linter:
+Then open http://localhost:5173.
+
+### Other commands
+
+To run the linter:
 
 ```bash
 npm run lint
 ```
 
-To run formatter:
+To run the formatter:
 
 ```bash
 npm run format
@@ -40,7 +74,7 @@ npm run docs
 
 Add your route in `front-end/src/mocks/handlers.js`, then `fetch` from front end as usual. Mocking is off by default; set `VITE_ENABLE_MOCKS=true` in `front-end/.env` to enable it.
 
-Please design your API according to OpenAPI standard, and write the API doc in `docs/openapi.yaml`
+Please design your API according to the OpenAPI standard, and write the API doc in `docs/openapi.yaml`.
 
 ## Resources
 

@@ -52,6 +52,10 @@ describe("Sale Flow", () => {
     it("returns 404 for an unknown id", async () => {
       expectNotFound(await request(app).get(`/api/listings/${unknownId()}`));
     });
+
+    it("returns 404 for a malformed id", async () => {
+      expectNotFound(await request(app).get("/api/listings/not-an-id"));
+    });
   });
 
   describe("GET /api/listings/:id/purchases", () => {
@@ -84,6 +88,12 @@ describe("Sale Flow", () => {
 
       expect(res.status).to.equal(200);
       expect(res.body).to.deep.equal([]);
+    });
+
+    it("returns 404 for a malformed id", async () => {
+      expectNotFound(
+        await request(app).get("/api/listings/not-an-id/purchases"),
+      );
     });
   });
 

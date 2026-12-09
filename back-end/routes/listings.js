@@ -149,13 +149,7 @@ router.post("/api/listings", requireAuth, async (req, res) => {
   return res.status(201).json(listing);
 });
 
-router.get("/api/me/listings", async (req, res) => {
-  let user;
-  try {
-    user = await getCurrentUser(req.headers.authorization);
-  } catch (e) {
-    return res.status(403).json({ message: "Unauthorized" });
-  }
+router.get("/api/me/listings", requireAuth, async (req, res) => {
 
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
@@ -164,7 +158,7 @@ router.get("/api/me/listings", async (req, res) => {
     mongoose.models.location || mongoose.model("location", locationSchema);
 
   const mylistings = await dbListingModel
-    .find({ seller: user._id })
+    .find({ seller: req.user._id })
     .populate({ path: "diningHalls", model: locationModel });
 
   return res.json(mylistings);

@@ -2,21 +2,13 @@ import express from "express";
 import { mongoose } from "mongoose";
 import { createPurchaseSchema } from "../../shared/schemas.js";
 import { purchaseData } from "../data.js";
-import { getCurrentUser } from "../lib/authhelper.js";
-import {
-  listingSchema,
-  locationSchema,
-  purchaseSchema,
-  userSchema,
-} from "../lib/db.js";
+import { listingSchema, locationSchema, purchaseSchema } from "../lib/db.js";
+import { requireAuth } from "../middleware/requireAuth.js";
+import { User } from "../models/User.js";
 
 const router = express.Router();
 
-router.post("/api/purchases", async (req, res) => {
-  const currUser = await getCurrentUser(req.headers.authorization);
-  if (!currUser) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
+router.post("/api/purchases", requireAuth, async (req, res) => {
   const result = createPurchaseSchema.safeParse(req.body ?? {});
   if (!result.success) {
     return res.status(400).json({ message: result.error.message });
@@ -27,9 +19,7 @@ router.post("/api/purchases", async (req, res) => {
   if (!listing) {
     return res.status(404).json({ message: "Listing not found" });
   }
-  const dbUserModel =
-    mongoose.models.user || mongoose.model("user", userSchema);
-  const seller = dbUserModel.findOne({ _id: result.data.sellerId }).exec();
+  const seller = User.findOne({ _id: result.data.sellerId }).exec();
   if (!seller) {
     return res.status(404).json({ message: "Seller not found" });
   }
@@ -37,7 +27,7 @@ router.post("/api/purchases", async (req, res) => {
     mongoose.models.purchase || mongoose.model("purchase", purchaseSchema);
   const purchase = new dbPurchaseModel({
     listingId: result.data.listingId,
-    buyer: currUser._id,
+    buyer: req.user._id,
     diningHall: result.data.diningHallId,
     meetAt: result.data.meetAt,
     status: "pending",
@@ -61,7 +51,7 @@ router.post("/api/purchases", async (req, res) => {
     listingId: populatedData.listingId,
     fulfillment: populatedData.listingId.fulfillment,
     seller: populatedData.listingId.seller,
-    buyer: currUser,
+    buyer: req.user,
     price: populatedData.listingId.price,
     paymentMethods: populatedData.listingId.paymentMethods,
     diningHall: populatedData.diningHall,
@@ -76,8 +66,6 @@ router.get("/api/purchases/:id", async (req, res) => {
   // const purchase = purchaseData.find((p) => p.id === req.params.id);
   const dbPurchaseModel =
     mongoose.models.purchase || mongoose.model("purchase", purchaseSchema);
-  const dbUserModel =
-    mongoose.models.user || mongoose.model("user", userSchema);
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
   const dbLocationModel =

@@ -54,17 +54,6 @@ const listingSchema = new mongoose.Schema({
   ],
 });
 
-const userSchema = new mongoose.Schema({
-  subId: String,
-  firstName: String,
-  lastInitial: String,
-  email: String,
-  avatarUrl: String,
-  rating: Number,
-  phone: String,
-  lastLogin: Date,
-});
-
 const reviewSchema = new mongoose.Schema({
   author: {
     type: mongoose.Schema.Types.ObjectId,
@@ -95,10 +84,4 @@ const locationSchema = new mongoose.Schema({
   image: String,
 });
 
-export {
-  purchaseSchema,
-  listingSchema,
-  userSchema,
-  reviewSchema,
-  locationSchema,
-};
+export { purchaseSchema, listingSchema, reviewSchema, locationSchema };

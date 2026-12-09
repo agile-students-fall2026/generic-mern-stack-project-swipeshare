@@ -1,4 +1,5 @@
 import "./BuyerConfirmationPage.css";
+import { authFetch } from "@/lib/authFetch";
 import { useGoBack } from "@/lib/navigations";
 import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -41,7 +42,7 @@ function BuyerConfirmationPage() {
   }
 
   function handleComplete() {
-    fetch(`/api/purchases/${id}/complete`, {
+    authFetch(`/api/purchases/${id}/complete`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -61,7 +62,7 @@ function BuyerConfirmationPage() {
   }
 
   function handleCancel() {
-    fetch(`/api/purchases/${id}/cancel`, {
+    authFetch(`/api/purchases/${id}/cancel`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -89,7 +90,7 @@ function BuyerConfirmationPage() {
   }
 
   useEffect(() => {
-    fetch(`/api/purchases/${id}`, {
+    authFetch(`/api/purchases/${id}`, {
       method: "GET",
       headers: {
         "Content-Type": "application/json",

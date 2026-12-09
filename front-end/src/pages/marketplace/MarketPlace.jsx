@@ -1,6 +1,7 @@
 import { Header } from "@/components/Header";
 import MarketList from "@/components/MarketList";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import ListFilters from "./ListFilters";
@@ -28,7 +29,7 @@ const MarketPlace = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await fetch(`/api/listings?${query}`);
+        const res = await authFetch(`/api/listings?${query}`);
         if (!res.ok) {
           toast.add({
             type: "error",

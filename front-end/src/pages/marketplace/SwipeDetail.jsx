@@ -1,5 +1,6 @@
 import { Header } from "@/components/Header";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import {
   displayPaymentMethods,
   displayPrice,
@@ -18,7 +19,7 @@ const SwipeDetail = () => {
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await fetch(`/api/listings/${id}`);
+        const res = await authFetch(`/api/listings/${id}`);
         if (!res.ok) {
           toast.add({
             type: "error",

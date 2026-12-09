@@ -9,6 +9,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import { displayPrice, displayWindow, fullNameInitial } from "@/lib/utils";
 import { addMinutes, format, roundToNearestMinutes } from "date-fns";
 import { useState } from "react";
@@ -63,12 +64,9 @@ const PurchaseDrawer = ({ listing }) => {
   async function purchase() {
     setSubmitting(true);
     try {
-      const res = await fetch("/api/purchases", {
+      const res = await authFetch("/api/purchases", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           listingId: listing._id,
           diningHallId: hallId ?? undefined,

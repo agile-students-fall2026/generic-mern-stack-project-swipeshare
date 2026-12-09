@@ -1,24 +1,19 @@
 import express from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
-import { mongoose } from "mongoose";
-import { currentUser } from "../data.js";
-import { getCurrentUser } from "../lib/authhelper.js";
-import { userSchema } from "../lib/db.js";
+import { errorMessage, loginSchema } from "../../shared/schemas.js";
+import { requireAuth } from "../middleware/requireAuth.js";
+import { saveGoogleUser } from "../models/User.js";
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
 
-// The frontend sends us the token it got from Google's sign in button.
-// We check it with Google, then send back our own JWT. We don't check for
-// NYU emails here because our Google project is "Internal" to nyu.edu,
-// so Google already blocks everyone else. Users aren't saved yet since we
-// don't have a database.
 router.post("/api/auth/login", async (req, res) => {
-  const credential = req.body?.credential;
-  if (!credential) {
-    return res.status(400).json({ message: "Missing Google credential" });
+  const result = loginSchema.safeParse(req.body ?? {});
+  if (!result.success) {
+    return res.status(400).json({ message: errorMessage(result.error) });
   }
+  const { credential } = result.data;
 
   let profile;
   try {
@@ -32,51 +27,17 @@ router.post("/api/auth/login", async (req, res) => {
     return res.status(401).json({ message: "Google sign in failed" });
   }
 
-  const user = {
-    id: profile.sub,
-    firstName: profile.given_name,
-    lastInitial: profile.family_name ? profile.family_name[0] : "",
-    email: profile.email,
-    avatarUrl: profile.picture,
-    rating: null,
-  };
+  const user = await saveGoogleUser(profile);
 
-  const token = jwt.sign(
-    { userId: user.id, email: user.email },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" },
-  );
-
-  const dbUserModel =
-    mongoose.models.user || mongoose.model("user", userSchema);
-
-  const dbUser = await dbUserModel.findOne({ subId: user.id }).exec();
-  if (!dbUser) {
-    await dbUserModel.create({
-      subId: user.id,
-      firstName: user.firstName,
-      lastInitial: user.lastInitial,
-      email: user.email,
-      avatarUrl: user.avatarUrl,
-      rating: null,
-      lastLogin: new Date(),
-    });
-  } else {
-    dbUser.lastLogin = new Date();
-    await dbUser.save();
-  }
+  const token = jwt.sign({ userId: user.subId }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
 
   res.json({ token, user });
 });
 
-router.get("/api/me", async (req, res) => {
-  try {
-    res.json(await getCurrentUser(req.headers.authorization));
-  } catch (err) {
-    console.error(err);
-    return res.status(401).json({ message: "Invalid token" });
-  }
-  // res.json(currentUser);
+router.get("/api/me", requireAuth, (req, res) => {
+  res.json(req.user);
 });
 
 export default router;

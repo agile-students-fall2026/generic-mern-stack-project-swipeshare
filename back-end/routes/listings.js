@@ -4,13 +4,9 @@ import { mongoose } from "mongoose";
 import { locations } from "../../shared/locations.js";
 import { createListingSchema, errorMessage } from "../../shared/schemas.js";
 import { currentUser, listingData, purchaseData } from "../data.js";
-import { getCurrentUser } from "../lib/authhelper.js";
-import {
-  listingSchema,
-  locationSchema,
-  purchaseSchema,
-  userSchema,
-} from "../lib/db.js";
+import { listingSchema, locationSchema, purchaseSchema } from "../lib/db.js";
+import { requireAuth } from "../middleware/requireAuth.js";
+import "../models/User.js";
 
 const router = express.Router();
 
@@ -18,7 +14,6 @@ router.get("/api/listings", async (req, res) => {
   const params = req.query;
   const listingsModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
-  const userModel = mongoose.models.user || mongoose.model("user", userSchema);
   const locationModel =
     mongoose.models.location || mongoose.model("location", locationSchema);
   let listings = await listingsModel
@@ -36,8 +31,6 @@ router.get("/api/listings/:id", async (req, res) => {
   // const listing = listingData.find((l) => l.id === req.params.id);
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
-  const dbUserModel =
-    mongoose.models.user || mongoose.model("user", userSchema);
   const dbLocationModel =
     mongoose.models.location || mongoose.model("location", locationSchema);
   const listing = await dbListingModel
@@ -59,8 +52,6 @@ router.get("/api/listings/:id/purchases", async (req, res) => {
     mongoose.models.purchase || mongoose.model("purchase", purchaseSchema);
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
-  const dbUserModel =
-    mongoose.models.user || mongoose.model("user", userSchema);
   const purchases = await dbPurchaseModel
     .find({ listingId: req.params.id })
     .populate("buyer")
@@ -76,11 +67,7 @@ router.get("/api/listings/:id/purchases", async (req, res) => {
   return res.json(purchases);
 });
 
-router.post("/api/listings", async (req, res) => {
-  const currUser = await getCurrentUser(req.headers.authorization);
-  if (!currUser) {
-    return res.status(401).json({ message: "Unauthorized" });
-  }
+router.post("/api/listings", requireAuth, async (req, res) => {
   const result = createListingSchema.safeParse(req.body);
   if (!result.success) {
     return res.status(400).json({ message: errorMessage(result.error) });
@@ -91,7 +78,7 @@ router.post("/api/listings", async (req, res) => {
     mongoose.models.listing || mongoose.model("listing", listingSchema);
   let listing = new dbListingModel({
     fulfillment: body.fulfillment,
-    seller: currUser._id,
+    seller: req.user._id,
     price: body.price,
     paymentMethods: body.paymentMethods,
     status: "active",

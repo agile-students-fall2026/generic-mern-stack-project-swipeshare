@@ -1,5 +1,6 @@
 import "./RatingPage.css";
 import { Header } from "@/components/Header";
+import { authFetch } from "@/lib/authFetch";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 import RatingSlider from "../components/ratingSlider.jsx";
@@ -11,11 +12,10 @@ function RatingPage() {
   const navigate = useNavigate();
 
   function handleReviewSubmit() {
-    fetch("/api/review", {
+    authFetch("/api/review", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
         purchaseId: id,
@@ -36,13 +36,8 @@ function RatingPage() {
   useEffect(() => {
     async function fetchOtherParty() {
       const [purchaseRes, meRes] = await Promise.all([
-        fetch(`/api/purchases/${id}`),
-        fetch("/api/me", {
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${localStorage.getItem("token")}`,
-          },
-        }),
+        authFetch(`/api/purchases/${id}`),
+        authFetch("/api/me"),
       ]);
       if (!purchaseRes.ok || !meRes.ok) {
         console.error("Failed to fetch purchase details");

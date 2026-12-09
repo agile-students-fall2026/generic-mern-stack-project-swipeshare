@@ -16,8 +16,15 @@ describe("POST /api/review", () => {
     purchaseId = purchase.id;
   });
 
+  it("401 without signing in", async () => {
+    const res = await request(app).post("/api/review").send({ purchaseId });
+    expect(res.status).to.equal(401);
+  });
+
   it("400 on Empty", async () => {
-    const res = await request(app).post("/api/review");
+    const res = await request(app)
+      .post("/api/review")
+      .set("Authorization", auth);
     expect(res.status).to.equal(400);
     expect(res.body.message).to.be.a("string");
   });
@@ -52,6 +59,7 @@ describe("POST /api/review", () => {
     it(`400 on rating ${JSON.stringify(rating)}`, async () => {
       const res = await request(app)
         .post("/api/review")
+        .set("Authorization", auth)
         .send({ purchaseId: "purchase1", rating });
       expect(res.status).to.equal(400);
       expect(res.body.message).to.be.a("string");

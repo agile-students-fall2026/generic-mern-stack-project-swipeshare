@@ -9,6 +9,7 @@ import {
   DrawerTrigger,
 } from "@/components/ui/drawer";
 import { toast } from "@/components/ui/toast";
+import { authFetch } from "@/lib/authFetch";
 import { displayTime, PAYMENT_LABELS } from "@/lib/utils";
 import { addMinutes, format, roundToNearestMinutes } from "date-fns";
 import { ChevronDown } from "lucide-react";
@@ -54,7 +55,7 @@ const CreateListing = () => {
   useEffect(() => {
     async function fetchHalls() {
       try {
-        const res = await fetch("/api/dining-halls");
+        const res = await authFetch("/api/dining-halls");
         if (!res.ok) throw new Error((await res.json())?.message);
         setHalls(await res.json());
       } catch (e) {
@@ -88,12 +89,9 @@ const CreateListing = () => {
     }
     setSubmitting(true);
     try {
-      const res = await fetch("/api/listings", {
+      const res = await authFetch("/api/listings", {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           fulfillment,
           price: Math.round(Number(price) * 100),

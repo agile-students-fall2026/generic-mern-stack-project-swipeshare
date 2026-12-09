@@ -1,7 +1,8 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { locations } from "../../shared/locations.js";
-import { listingSchema, purchaseSchema, userSchema } from "../lib/db.js";
+import { listingSchema, purchaseSchema } from "../lib/db.js";
+import { User } from "../models/User.js";
 
 const model = (name, schema) =>
   mongoose.models[name] || mongoose.model(name, schema);
@@ -9,7 +10,7 @@ const model = (name, schema) =>
 export const unknownId = () => new mongoose.Types.ObjectId().toString();
 
 export async function login(subId = "buyer") {
-  const user = await model("user", userSchema).create({
+  const user = await User.create({
     subId,
     firstName: "Alex",
     lastInitial: "K",

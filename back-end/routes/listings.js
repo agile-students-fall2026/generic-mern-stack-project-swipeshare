@@ -107,13 +107,20 @@ router.post("/api/listings", async (req, res) => {
   return res.status(201).json(listing);
 });
 
-router.get("/api/me/listings", (req, res) => {
-  const status = req.query.status;
-  return res.json(
-    listingData.filter(
-      (l) => l.seller.id === currentUser.id && (!status || l.status === status),
-    ),
-  );
+router.get("/api/me/listings", async (req, res) => {
+  const user = await getCurrentUser(req.headers.authorization);
+
+  const dbListingModel =
+    mongoose.models.listing || mongoose.model("listing", listingSchema);
+
+  const locationModel =
+    mongoose.models.location || mongoose.model("location", locationSchema);
+
+  const mylistings = await dbListingModel
+    .find({ seller: user._id })
+    .populate({ path: "diningHalls", model: locationModel });
+
+  return res.json(mylistings);
 });
 
 export default router;

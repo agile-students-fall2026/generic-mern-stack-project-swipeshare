@@ -1,13 +1,11 @@
 import { expect } from "chai";
 import request from "supertest";
 import { app } from "../app.js";
-import { listingData, purchaseData } from "../data.js";
+import { login, seedListing, seedPurchase, unknownId } from "./helpers.js";
 
-const listing = listingData.find((l) => l.id === "m2");
-const purchase = purchaseData.find((p) => p.listingId === listing.id);
-const unsoldListing = listingData.find(
-  (l) => !purchaseData.some((p) => p.listingId === l.id),
-);
+let listing;
+let purchase;
+let unsoldListing;
 
 const expectNotFound = (res) => {
   expect(res.status).to.equal(404);
@@ -15,20 +13,33 @@ const expectNotFound = (res) => {
 };
 
 describe("Sale Flow", () => {
+  beforeEach(async () => {
+    const seller = await login("seller");
+    const buyer = await login("buyer");
+    listing = await seedListing(seller.user);
+    unsoldListing = await seedListing(seller.user);
+    purchase = await seedPurchase(listing, buyer.user);
+  });
+
   describe("GET /api/listings/:id", () => {
     it("returns the listing", async () => {
       const res = await request(app).get(`/api/listings/${listing.id}`);
 
       expect(res.status).to.equal(200);
       expect(res.type).to.equal("application/json");
-      expect(res.body).to.deep.equal(listing);
+      expect(res.body).to.include({
+        _id: listing.id,
+        fulfillment: listing.fulfillment,
+        price: listing.price,
+        status: listing.status,
+      });
     });
 
     it("returns the fields the page renders", async () => {
       const res = await request(app).get(`/api/listings/${listing.id}`);
 
       expect(res.body).to.include.keys(
-        "id",
+        "_id",
         "fulfillment",
         "price",
         "paymentMethods",
@@ -39,7 +50,7 @@ describe("Sale Flow", () => {
     });
 
     it("returns 404 for an unknown id", async () => {
-      expectNotFound(await request(app).get("/api/listings/no-such-listing"));
+      expectNotFound(await request(app).get(`/api/listings/${unknownId()}`));
     });
   });
 
@@ -51,9 +62,9 @@ describe("Sale Flow", () => {
 
       expect(res.status).to.equal(200);
       expect(res.body).to.be.an("array").with.lengthOf.above(0);
-      expect(res.body.map((p) => p.id)).to.include(purchase.id);
+      expect(res.body.map((p) => p._id)).to.include(purchase.id);
       for (const p of res.body) {
-        expect(p.listingId).to.equal(listing.id);
+        expect(p.listingId._id).to.equal(listing.id);
       }
     });
 
@@ -68,7 +79,7 @@ describe("Sale Flow", () => {
 
     it("returns [] for an unknown id", async () => {
       const res = await request(app).get(
-        "/api/listings/no-such-listing/purchases",
+        `/api/listings/${unknownId()}/purchases`,
       );
 
       expect(res.status).to.equal(200);
@@ -84,7 +95,7 @@ describe("Sale Flow", () => {
 
       expect(res.status).to.equal(200);
       expect(res.body).to.include({
-        id: purchase.id,
+        _id: purchase.id,
         listingId: listing.id,
         status: "completed",
       });
@@ -92,7 +103,7 @@ describe("Sale Flow", () => {
 
     it("returns 404 for an unknown id", async () => {
       expectNotFound(
-        await request(app).post("/api/purchases/no-such-purchase/complete"),
+        await request(app).post(`/api/purchases/${unknownId()}/complete`),
       );
     });
   });
@@ -105,7 +116,7 @@ describe("Sale Flow", () => {
 
       expect(res.status).to.equal(200);
       expect(res.body).to.include({
-        id: purchase.id,
+        _id: purchase.id,
         listingId: listing.id,
         status: "cancelled",
       });
@@ -113,7 +124,7 @@ describe("Sale Flow", () => {
 
     it("returns 404 for an unknown id", async () => {
       expectNotFound(
-        await request(app).post("/api/purchases/no-such-purchase/cancel"),
+        await request(app).post(`/api/purchases/${unknownId()}/cancel`),
       );
     });
   });

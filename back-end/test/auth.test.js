@@ -1,7 +1,7 @@
 import { expect } from "chai";
 import request from "supertest";
 import { app } from "../app.js";
-import { currentUser } from "../data.js";
+import { login } from "./helpers.js";
 
 // We can't sign in with a real Google account in tests,
 // so these check that bad requests get turned away.
@@ -27,8 +27,9 @@ describe("POST /api/auth/login", () => {
 
 describe("GET /api/me", () => {
   it("returns the current user", async () => {
-    const res = await request(app).get("/api/me");
+    const { user, auth } = await login();
+    const res = await request(app).get("/api/me").set("Authorization", auth);
     expect(res.status).to.equal(200);
-    expect(res.body).to.deep.equal(currentUser);
+    expect(res.body._id).to.equal(user.id);
   });
 });

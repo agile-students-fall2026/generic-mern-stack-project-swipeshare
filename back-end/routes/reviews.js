@@ -18,6 +18,9 @@ router.post("/api/review", requireAuth, async (req, res) => {
     mongoose.models.review || mongoose.model("review", reviewSchema);
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
+  if (!mongoose.isValidObjectId(result.data.purchaseId)) {
+    return res.status(404).json({ message: "Purchase not found" });
+  }
   const targetPurchase = await dbPurchaseModel
     .findOne({ _id: result.data.purchaseId })
     .populate({
@@ -28,10 +31,16 @@ router.post("/api/review", requireAuth, async (req, res) => {
         model: "user",
       },
     });
-  const target =
-    targetPurchase.listingId.seller._id == req.user._id
-      ? targetPurchase.buyer
-      : targetPurchase.listingId.seller._id;
+  if (!targetPurchase) {
+    return res.status(404).json({ message: "Purchase not found" });
+  }
+  const sellerId = targetPurchase.listingId.seller._id;
+  const isSeller = sellerId.equals(req.user._id);
+  const isBuyer = targetPurchase.buyer.equals(req.user._id);
+  if (!isSeller && !isBuyer) {
+    return res.status(403).json({ message: "Not part of this purchase" });
+  }
+  const target = isSeller ? targetPurchase.buyer : sellerId;
   const review = new dbReviewModel({
     author: req.user._id,
     target: target,

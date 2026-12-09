@@ -57,7 +57,7 @@ router.post("/api/review", async (req, res) => {
   const avgRating =
     reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length;
   const targetUser = await dbUserModel.findOne({ _id: target }).exec();
-  targetUser.rating = (avgRating / 2).toFixed(2);
+  targetUser.rating = reviews.length ? (avgRating / 2).toFixed(2) : null;
   await targetUser.save();
   res.status(201).json({});
 });

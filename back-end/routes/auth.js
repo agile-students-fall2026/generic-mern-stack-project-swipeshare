@@ -69,9 +69,9 @@ router.post("/api/auth/login", async (req, res) => {
   res.json({ token, user });
 });
 
-router.get("/api/me", (req, res) => {
+router.get("/api/me", async (req, res) => {
   try {
-    res.json(getCurrentUser(req.headers.authorization));
+    res.json(await getCurrentUser(req.headers.authorization));
   } catch (err) {
     console.error(err);
     return res.status(401).json({ message: "Invalid token" });

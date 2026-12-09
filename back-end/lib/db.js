@@ -36,6 +36,7 @@ const listingSchema = new mongoose.Schema({
     ref: "user",
   },
   price: Number,
+  quantity: Number,
   paymentMethods: [String],
   status: String,
   createdAt: Date,

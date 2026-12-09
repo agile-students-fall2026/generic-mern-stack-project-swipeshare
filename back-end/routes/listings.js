@@ -21,8 +21,57 @@ router.get("/api/listings", async (req, res) => {
   const userModel = mongoose.models.user || mongoose.model("user", userSchema);
   const locationModel =
     mongoose.models.location || mongoose.model("location", locationSchema);
+
+  const hallId = locations.find((l) => l.name === params.diningHall)?.id;
+  if (hallId && req.query.from) {
+    let listings = await listingsModel
+      .find({
+        diningHalls: hallId,
+        "windows.end": {
+          $gte: new Date(params.from),
+        },
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
+  if (hallId) {
+    let listings = await listingsModel
+      .find({
+        diningHalls: hallId,
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
+  if (req.query.from) {
+    let listings = await listingsModel
+      .find({
+        "windows.end": {
+          $gte: new Date(params.from),
+        },
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
   let listings = await listingsModel
-    .find(params)
+    .find()
     .populate("seller")
     .populate({
       path: "diningHalls",

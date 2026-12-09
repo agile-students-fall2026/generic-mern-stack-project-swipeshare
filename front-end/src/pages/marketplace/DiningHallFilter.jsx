@@ -54,7 +54,7 @@ const DiningHallFilter = ({ value, onChange }) => {
           />
           {halls.map((hall) => (
             <HallOption
-              key={hall.id}
+              key={hall._id}
               name={hall.name}
               address={[hall.street, hall.detail].filter(Boolean).join(" · ")}
               image={hall.image}

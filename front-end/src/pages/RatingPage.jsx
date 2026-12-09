@@ -47,7 +47,10 @@ function RatingPage() {
       const me = await meRes.json();
       // Sellers rate the buyer, buyers rate the seller.
       const other =
-        purchase.seller.id === me.id ? purchase.buyer : purchase.seller;
+        // purchase.seller.id === me.id ? purchase.buyer : purchase.seller;
+        purchase.listingId.seller._id === me._id
+          ? purchase.buyer
+          : purchase.listingId.seller;
       setSlot(
         <p className="rate-name">
           {other.firstName} {other.lastInitial}.

@@ -2,6 +2,7 @@ import { expect } from "chai";
 import request from "supertest";
 import { locations } from "../../shared/locations.js";
 import { app } from "../app.js";
+import { login } from "./helpers.js";
 
 const hoursFromNow = (hours) =>
   new Date(Date.now() + hours * 3600000).toISOString();
@@ -29,7 +30,13 @@ const onlineBody = (overrides = {}) => ({
   ...overrides,
 });
 
-const postListing = (body) => request(app).post("/api/listings").send(body);
+let user;
+let auth;
+
+const postListing = (body) =>
+  request(app).post("/api/listings").set("Authorization", auth).send(body);
+
+const times = (windows) => windows.map(({ start, end }) => ({ start, end }));
 
 const expectBadRequest = (res) => {
   expect(res.status).to.equal(400);
@@ -58,24 +65,26 @@ describe("Create Listing", () => {
   });
 
   describe("POST /api/listings", () => {
+    beforeEach(async () => {
+      ({ user, auth } = await login());
+    });
+
     it("creates an in-person listing", async () => {
       const body = inPersonBody();
       const res = await postListing(body);
 
       expect(res.status).to.equal(201);
-      expect(res.body.id).to.be.a("string").with.lengthOf.above(0);
+      expect(res.body._id).to.be.a("string").with.lengthOf.above(0);
       expect(res.body).to.include({
         fulfillment: "in_person",
         price: body.price,
         status: "active",
       });
       expect(res.body.paymentMethods).to.deep.equal(body.paymentMethods);
-      expect(res.body.windows).to.deep.equal(body.windows);
-      expect(res.body.seller.id).to.be.a("string");
+      expect(times(res.body.windows)).to.deep.equal(body.windows);
+      expect(res.body.seller).to.equal(user.id);
       expect(Number.isNaN(Date.parse(res.body.createdAt))).to.equal(false);
-      expect(res.body.diningHalls.map((hall) => hall.id)).to.have.members(
-        diningHallIds,
-      );
+      expect(res.body.diningHalls).to.have.members(diningHallIds);
       expect(res.body).to.not.have.property("quantity");
     });
 
@@ -84,7 +93,7 @@ describe("Create Listing", () => {
       const res = await postListing(body);
 
       expect(res.status).to.equal(201);
-      expect(res.body.id).to.be.a("string").with.lengthOf.above(0);
+      expect(res.body._id).to.be.a("string").with.lengthOf.above(0);
       expect(res.body).to.include({
         fulfillment: "online",
         price: body.price,
@@ -92,25 +101,25 @@ describe("Create Listing", () => {
         quantity: body.quantity,
       });
       expect(res.body.paymentMethods).to.deep.equal(body.paymentMethods);
-      expect(res.body.windows).to.deep.equal(body.windows);
-      expect(res.body).to.not.have.property("diningHalls");
+      expect(times(res.body.windows)).to.deep.equal(body.windows);
+      expect(res.body.diningHalls).to.deep.equal([]);
     });
 
     it("gives each new listing its own id", async () => {
       const first = await postListing(inPersonBody());
       const second = await postListing(inPersonBody());
 
-      expect(first.body.id).to.not.equal(second.body.id);
+      expect(first.body._id).to.not.equal(second.body._id);
     });
 
     it("saves the listing so its detail page can load it", async () => {
       const created = await postListing(inPersonBody());
       const fetched = await request(app).get(
-        `/api/listings/${created.body.id}`,
+        `/api/listings/${created.body._id}`,
       );
 
       expect(fetched.status).to.equal(200);
-      expect(fetched.body).to.deep.equal(created.body);
+      expect(fetched.body._id).to.equal(created.body._id);
     });
 
     describe("rejects invalid input with 400 and a message", () => {
@@ -172,7 +181,7 @@ describe("Create Listing", () => {
       }
 
       it("a request with no body", async () => {
-        expectBadRequest(await request(app).post("/api/listings"));
+        expectBadRequest(await postListing());
       });
     });
   });

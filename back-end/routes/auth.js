@@ -3,7 +3,7 @@ import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
 import { errorMessage, loginSchema } from "../../shared/schemas.js";
 import { requireAuth } from "../middleware/requireAuth.js";
-import { formatUser, saveGoogleUser } from "../models/User.js";
+import { saveGoogleUser } from "../models/User.js";
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
@@ -29,17 +29,15 @@ router.post("/api/auth/login", async (req, res) => {
 
   const user = await saveGoogleUser(profile);
 
-  const token = jwt.sign(
-    { userId: user._id.toString() },
-    process.env.JWT_SECRET,
-    { expiresIn: "7d" },
-  );
+  const token = jwt.sign({ userId: user.subId }, process.env.JWT_SECRET, {
+    expiresIn: "7d",
+  });
 
-  res.json({ token, user: formatUser(user) });
+  res.json({ token, user });
 });
 
 router.get("/api/me", requireAuth, (req, res) => {
-  res.json(formatUser(req.user));
+  res.json(req.user);
 });
 
 export default router;

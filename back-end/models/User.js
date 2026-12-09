@@ -29,14 +29,3 @@ export async function saveGoogleUser(profile) {
     { upsert: true, returnDocument: "after", runValidators: true },
   );
 }
-
-export function formatUser(user) {
-  return {
-    id: user._id.toString(),
-    firstName: user.firstName,
-    lastInitial: user.lastInitial,
-    email: user.email,
-    avatarUrl: user.avatarUrl,
-    rating: user.rating,
-  };
-}

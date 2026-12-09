@@ -103,7 +103,7 @@ const CreateListing = () => {
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
-      navigate(`/my-listings/${json.id}`, { replace: true });
+      navigate(`/my-listings/${json._id}`, { replace: true });
     } catch (e) {
       toast.add({ type: "error", description: e.message });
     } finally {

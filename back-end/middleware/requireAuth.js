@@ -1,5 +1,4 @@
 import jwt from "jsonwebtoken";
-import mongoose from "mongoose";
 import { User } from "../models/User.js";
 
 export async function requireAuth(req, res, next) {
@@ -9,18 +8,14 @@ export async function requireAuth(req, res, next) {
   }
   const token = header.slice("Bearer ".length);
 
-  let userId;
+  let subId;
   try {
-    userId = jwt.verify(token, process.env.JWT_SECRET).userId;
+    subId = jwt.verify(token, process.env.JWT_SECRET).userId;
   } catch {
     return res.status(401).json({ message: "Please sign in again" });
   }
 
-  if (!mongoose.isValidObjectId(userId)) {
-    return res.status(401).json({ message: "Please sign in again" });
-  }
-
-  const user = await User.findById(userId);
+  const user = await User.findOne({ subId });
   if (!user) {
     return res.status(401).json({ message: "Please sign in again" });
   }

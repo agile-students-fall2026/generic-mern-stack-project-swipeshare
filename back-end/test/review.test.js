@@ -125,4 +125,49 @@ describe("POST /api/review", () => {
       .send({ purchaseId, rating: 8 });
     expect(res.status).to.equal(403);
   });
+
+  it("409 when the same person reviews the purchase twice", async () => {
+    const first = await request(app)
+      .post("/api/review")
+      .set("Authorization", buyer.auth)
+      .send({ purchaseId, rating: 8 });
+    expect(first.status).to.equal(201);
+
+    const again = await request(app)
+      .post("/api/review")
+      .set("Authorization", buyer.auth)
+      .send({ purchaseId, rating: 2 });
+    expect(again.status).to.equal(409);
+    expect(again.body.message).to.equal("You already reviewed this purchase");
+
+    const reviews = await mongoose.connection
+      .collection("reviews")
+      .countDocuments({ purchaseId: new mongoose.Types.ObjectId(purchaseId) });
+    expect(reviews).to.equal(1);
+  });
+
+  it("the buyer and the seller can each review once", async () => {
+    for (const who of [buyer, seller]) {
+      const res = await request(app)
+        .post("/api/review")
+        .set("Authorization", who.auth)
+        .send({ purchaseId, rating: 6 });
+      expect(res.status).to.equal(201);
+    }
+  });
+
+  it("stores the review time and the target's rating as a number", async () => {
+    await request(app)
+      .post("/api/review")
+      .set("Authorization", buyer.auth)
+      .send({ purchaseId, rating: 9 });
+    const review = await mongoose.connection
+      .collection("reviews")
+      .findOne({ purchaseId: new mongoose.Types.ObjectId(purchaseId) });
+    expect(review.createdAt).to.be.an.instanceOf(Date);
+    const target = await mongoose.connection
+      .collection("users")
+      .findOne({ _id: seller.user._id });
+    expect(target.rating).to.equal(4.5);
+  });
 });

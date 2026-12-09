@@ -150,7 +150,6 @@ router.post("/api/listings", requireAuth, async (req, res) => {
 });
 
 router.get("/api/me/listings", requireAuth, async (req, res) => {
-
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
 

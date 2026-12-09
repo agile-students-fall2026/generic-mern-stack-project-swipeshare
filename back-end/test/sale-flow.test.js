@@ -6,6 +6,8 @@ import { login, seedListing, seedPurchase, unknownId } from "./helpers.js";
 let listing;
 let purchase;
 let unsoldListing;
+let seller;
+let buyer;
 
 const expectNotFound = (res) => {
   expect(res.status).to.equal(404);
@@ -14,8 +16,8 @@ const expectNotFound = (res) => {
 
 describe("Sale Flow", () => {
   beforeEach(async () => {
-    const seller = await login("seller");
-    const buyer = await login("buyer");
+    seller = await login("seller");
+    buyer = await login("buyer");
     listing = await seedListing(seller.user);
     unsoldListing = await seedListing(seller.user);
     purchase = await seedPurchase(listing, buyer.user);
@@ -59,10 +61,13 @@ describe("Sale Flow", () => {
   });
 
   describe("GET /api/listings/:id/purchases", () => {
+    const getPurchases = (id, auth = seller.auth) =>
+      request(app)
+        .get(`/api/listings/${id}/purchases`)
+        .set("Authorization", auth);
+
     it("returns the purchases made on the listing", async () => {
-      const res = await request(app).get(
-        `/api/listings/${listing.id}/purchases`,
-      );
+      const res = await getPurchases(listing.id);
 
       expect(res.status).to.equal(200);
       expect(res.body).to.be.an("array").with.lengthOf.above(0);
@@ -73,69 +78,129 @@ describe("Sale Flow", () => {
     });
 
     it("returns [] for a listing nobody has bought", async () => {
-      const res = await request(app).get(
-        `/api/listings/${unsoldListing.id}/purchases`,
-      );
+      const res = await getPurchases(unsoldListing.id);
 
       expect(res.status).to.equal(200);
       expect(res.body).to.deep.equal([]);
     });
 
-    it("returns [] for an unknown id", async () => {
-      const res = await request(app).get(
-        `/api/listings/${unknownId()}/purchases`,
-      );
+    it("returns the newest purchase first", async () => {
+      const newer = await seedPurchase(listing, buyer.user);
+      newer.createdAt = new Date(Date.now() + 60000);
+      await newer.save();
 
-      expect(res.status).to.equal(200);
-      expect(res.body).to.deep.equal([]);
+      const res = await getPurchases(listing.id);
+
+      expect(res.body.map((p) => p._id)).to.deep.equal([newer.id, purchase.id]);
+    });
+
+    it("returns 401 without signing in", async () => {
+      const res = await request(app).get(
+        `/api/listings/${listing.id}/purchases`,
+      );
+      expect(res.status).to.equal(401);
+    });
+
+    it("returns 404 to the buyer", async () => {
+      expectNotFound(await getPurchases(listing.id, buyer.auth));
+    });
+
+    it("returns 404 for an unknown id", async () => {
+      expectNotFound(await getPurchases(unknownId()));
     });
 
     it("returns 404 for a malformed id", async () => {
-      expectNotFound(
-        await request(app).get("/api/listings/not-an-id/purchases"),
-      );
+      expectNotFound(await getPurchases("not-an-id"));
     });
   });
 
-  describe("POST /api/purchases/:id/complete", () => {
-    it("returns the purchase with status completed", async () => {
-      const res = await request(app).post(
-        `/api/purchases/${purchase.id}/complete`,
-      );
+  describe("GET /api/purchases/:id", () => {
+    const getPurchase = (id, auth) =>
+      request(app).get(`/api/purchases/${id}`).set("Authorization", auth);
 
+    it("returns the purchase to the buyer", async () => {
+      const res = await getPurchase(purchase.id, buyer.auth);
       expect(res.status).to.equal(200);
-      expect(res.body).to.include({
-        _id: purchase.id,
-        listingId: listing.id,
-        status: "completed",
+      expect(res.body._id).to.equal(purchase.id);
+    });
+
+    it("returns the purchase to the seller", async () => {
+      const res = await getPurchase(purchase.id, seller.auth);
+      expect(res.status).to.equal(200);
+      expect(res.body.listingId.seller._id).to.equal(seller.user.id);
+    });
+
+    it("returns 401 without signing in", async () => {
+      const res = await request(app).get(`/api/purchases/${purchase.id}`);
+      expect(res.status).to.equal(401);
+    });
+
+    it("returns 404 to someone else", async () => {
+      const stranger = await login("stranger");
+      expectNotFound(await getPurchase(purchase.id, stranger.auth));
+    });
+
+    it("returns 404 for a malformed id", async () => {
+      expectNotFound(await getPurchase("not-an-id", buyer.auth));
+    });
+  });
+
+  for (const [action, status] of [
+    ["complete", "completed"],
+    ["cancel", "cancelled"],
+  ]) {
+    describe(`POST /api/purchases/:id/${action}`, () => {
+      const post = (id, auth) =>
+        request(app)
+          .post(`/api/purchases/${id}/${action}`)
+          .set("Authorization", auth);
+
+      it(`returns the purchase with status ${status}`, async () => {
+        const res = await post(purchase.id, seller.auth);
+
+        expect(res.status).to.equal(200);
+        expect(res.body).to.include({
+          _id: purchase.id,
+          listingId: listing.id,
+          status,
+        });
+      });
+
+      it("lets the buyer do it too", async () => {
+        const res = await post(purchase.id, buyer.auth);
+        expect(res.status).to.equal(200);
+        expect(res.body.status).to.equal(status);
+      });
+
+      it("returns 401 without signing in", async () => {
+        const res = await request(app).post(
+          `/api/purchases/${purchase.id}/${action}`,
+        );
+        expect(res.status).to.equal(401);
+      });
+
+      it("returns 404 to someone else and leaves the purchase pending", async () => {
+        const stranger = await login("stranger");
+        expectNotFound(await post(purchase.id, stranger.auth));
+
+        const res = await post(purchase.id, buyer.auth);
+        expect(res.status).to.equal(200);
+      });
+
+      it("returns 409 once the purchase is no longer pending", async () => {
+        await post(purchase.id, seller.auth);
+        const res = await post(purchase.id, seller.auth);
+        expect(res.status).to.equal(409);
+        expect(res.body.message).to.equal(`Purchase is already ${status}`);
+      });
+
+      it("returns 404 for an unknown id", async () => {
+        expectNotFound(await post(unknownId(), seller.auth));
+      });
+
+      it("returns 404 for a malformed id", async () => {
+        expectNotFound(await post("not-an-id", seller.auth));
       });
     });
-
-    it("returns 404 for an unknown id", async () => {
-      expectNotFound(
-        await request(app).post(`/api/purchases/${unknownId()}/complete`),
-      );
-    });
-  });
-
-  describe("POST /api/purchases/:id/cancel", () => {
-    it("returns the purchase with status cancelled", async () => {
-      const res = await request(app).post(
-        `/api/purchases/${purchase.id}/cancel`,
-      );
-
-      expect(res.status).to.equal(200);
-      expect(res.body).to.include({
-        _id: purchase.id,
-        listingId: listing.id,
-        status: "cancelled",
-      });
-    });
-
-    it("returns 404 for an unknown id", async () => {
-      expectNotFound(
-        await request(app).post(`/api/purchases/${unknownId()}/cancel`),
-      );
-    });
-  });
+  }
 });

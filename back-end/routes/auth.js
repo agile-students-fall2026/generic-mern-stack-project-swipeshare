@@ -1,7 +1,10 @@
 import express from "express";
 import { OAuth2Client } from "google-auth-library";
 import jwt from "jsonwebtoken";
+import { mongoose } from "mongoose";
 import { currentUser } from "../data.js";
+import { getCurrentUser } from "../lib/authhelper.js";
+import { userSchema } from "../lib/db.js";
 
 const router = express.Router();
 const googleClient = new OAuth2Client();
@@ -44,13 +47,36 @@ router.post("/api/auth/login", async (req, res) => {
     { expiresIn: "7d" },
   );
 
+  const dbUserModel =
+    mongoose.models.user || mongoose.model("user", userSchema);
+
+  const dbUser = await dbUserModel.findOne({ subId: user.id }).exec();
+  if (!dbUser) {
+    await dbUserModel.create({
+      subId: user.id,
+      firstName: user.firstName,
+      lastInitial: user.lastInitial,
+      email: user.email,
+      avatarUrl: user.avatarUrl,
+      rating: null,
+      lastLogin: new Date(),
+    });
+  } else {
+    dbUser.lastLogin = new Date();
+    await dbUser.save();
+  }
+
   res.json({ token, user });
 });
 
-// Still mocked: always the same user. Once the other routes use real
-// users, this will read the JWT from the request to know who is asking.
-router.get("/api/me", (req, res) => {
-  res.json(currentUser);
+router.get("/api/me", async (req, res) => {
+  try {
+    res.json(await getCurrentUser(req.headers.authorization));
+  } catch (err) {
+    console.error(err);
+    return res.status(401).json({ message: "Invalid token" });
+  }
+  // res.json(currentUser);
 });
 
 export default router;

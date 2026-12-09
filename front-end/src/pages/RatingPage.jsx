@@ -15,6 +15,7 @@ function RatingPage() {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        Authorization: `Bearer ${localStorage.getItem("token")}`,
       },
       body: JSON.stringify({
         purchaseId: id,
@@ -36,7 +37,12 @@ function RatingPage() {
     async function fetchOtherParty() {
       const [purchaseRes, meRes] = await Promise.all([
         fetch(`/api/purchases/${id}`),
-        fetch("/api/me"),
+        fetch("/api/me", {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
+        }),
       ]);
       if (!purchaseRes.ok || !meRes.ok) {
         console.error("Failed to fetch purchase details");
@@ -46,7 +52,10 @@ function RatingPage() {
       const me = await meRes.json();
       // Sellers rate the buyer, buyers rate the seller.
       const other =
-        purchase.seller.id === me.id ? purchase.buyer : purchase.seller;
+        // purchase.seller.id === me.id ? purchase.buyer : purchase.seller;
+        purchase.listingId.seller._id === me._id
+          ? purchase.buyer
+          : purchase.listingId.seller;
       setSlot(
         <p className="rate-name">
           {other.firstName} {other.lastInitial}.

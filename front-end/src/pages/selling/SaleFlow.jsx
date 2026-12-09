@@ -27,6 +27,8 @@ const SaleFlow = () => {
         const purchasesRes = await fetch(`/api/listings/${id}/purchases`);
         if (!purchasesRes.ok)
           throw new Error((await purchasesRes.json())?.message);
+        // console.log("Listing:", await listingRes.json());
+        // console.log("Purchases:", await purchasesRes.json());
         setListing(await listingRes.json());
         setPurchases(await purchasesRes.json());
       } catch (e) {
@@ -40,13 +42,13 @@ const SaleFlow = () => {
   async function updatePurchase(purchase, action) {
     setUpdating(true);
     try {
-      const res = await fetch(`/api/purchases/${purchase.id}/${action}`, {
+      const res = await fetch(`/api/purchases/${purchase._id}/${action}`, {
         method: "POST",
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json?.message);
       if (action === "complete") {
-        navigate(`/purchases/${json.id}/rate`);
+        navigate(`/purchases/${json._id}/rate`);
         return;
       }
       setPurchases((prev) => prev.map((p) => (p.id === json.id ? json : p)));
@@ -70,8 +72,13 @@ const SaleFlow = () => {
     );
   }
 
+  console.log("Listing:", listing);
+  console.log("Purchases:", purchases);
+
   const sales = purchases.filter((p) => p.status !== "cancelled");
   const onMarket = listing.status === "active";
+
+  console.log(sales);
 
   return (
     <>
@@ -120,7 +127,7 @@ const SaleFlow = () => {
               </p>
             </div>
             <h1 className="text-6xl font-medium">
-              ${displayPrice(sale.price)}
+              ${displayPrice(sale.listingId.price)}
             </h1>
 
             {sale.status === "pending" ? (
@@ -148,7 +155,7 @@ const SaleFlow = () => {
             )}
 
             <p className="text-center">
-              Payment via {displayPaymentMethods(sale.paymentMethods)}
+              Payment via {displayPaymentMethods(sale.listingId.paymentMethods)}
             </p>
             {sale.status === "pending" && (
               <Button

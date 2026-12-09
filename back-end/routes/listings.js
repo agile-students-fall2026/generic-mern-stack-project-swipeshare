@@ -108,7 +108,12 @@ router.post("/api/listings", async (req, res) => {
 });
 
 router.get("/api/me/listings", async (req, res) => {
-  const user = await getCurrentUser(req.headers.authorization);
+  let user;
+  try {
+    user = await getCurrentUser(req.headers.authorization);
+  } catch (e) {
+    return res.status(403).json({ message: "Unauthorized" });
+  }
 
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);

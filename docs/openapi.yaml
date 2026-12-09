@@ -355,6 +355,8 @@ paths:
     post:
       summary: Leave a review
       operationId: createReview
+      security:
+        - bearerAuth: []
       requestBody:
         required: true
         content:
@@ -366,6 +368,30 @@ paths:
           description: Review created
         "400":
           description: Invalid request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "401":
+          description: Missing, invalid, or expired token
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "403":
+          description: The current user is not the buyer or seller of this purchase
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "404":
+          description: Purchase not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+        "409":
+          description: The current user already reviewed this purchase
           content:
             application/json:
               schema:

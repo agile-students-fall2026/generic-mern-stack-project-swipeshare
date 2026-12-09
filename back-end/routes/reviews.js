@@ -16,8 +16,7 @@ router.post("/api/review", requireAuth, async (req, res) => {
     mongoose.models.purchase || mongoose.model("purchase", purchaseSchema);
   const dbReviewModel =
     mongoose.models.review || mongoose.model("review", reviewSchema);
-  const dbListingModel =
-    mongoose.models.listing || mongoose.model("listing", listingSchema);
+  if (!mongoose.models.listing) mongoose.model("listing", listingSchema);
   if (!mongoose.isValidObjectId(result.data.purchaseId)) {
     return res.status(404).json({ message: "Purchase not found" });
   }
@@ -41,12 +40,22 @@ router.post("/api/review", requireAuth, async (req, res) => {
     return res.status(403).json({ message: "Not part of this purchase" });
   }
   const target = isSeller ? targetPurchase.buyer : sellerId;
+  const alreadyReviewed = await dbReviewModel.exists({
+    author: req.user._id,
+    purchaseId: targetPurchase._id,
+  });
+  if (alreadyReviewed) {
+    return res
+      .status(409)
+      .json({ message: "You already reviewed this purchase" });
+  }
   const review = new dbReviewModel({
     author: req.user._id,
     target: target,
     purchaseId: result.data.purchaseId,
     rating: result.data.rating,
     comment: result.data.comment,
+    createdAt: new Date(),
   });
   await review.save();
   // get average rating of target user and update their rating
@@ -56,7 +65,9 @@ router.post("/api/review", requireAuth, async (req, res) => {
   const avgRating =
     reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length;
   const targetUser = await User.findOne({ _id: target }).exec();
-  targetUser.rating = reviews.length ? (avgRating / 2).toFixed(2) : null;
+  targetUser.rating = reviews.length
+    ? Number((avgRating / 2).toFixed(2))
+    : null;
   await targetUser.save();
   res.status(201).json({});
 });

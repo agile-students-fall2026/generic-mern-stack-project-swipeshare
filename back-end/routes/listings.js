@@ -77,6 +77,9 @@ router.get("/api/listings", async (req, res) => {
 });
 
 router.get("/api/listings/:id", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "Listing not found" });
+  }
   // const listing = listingData.find((l) => l.id === req.params.id);
   const dbListingModel =
     mongoose.models.listing || mongoose.model("listing", listingSchema);
@@ -97,6 +100,9 @@ router.get("/api/listings/:id", async (req, res) => {
 });
 
 router.get("/api/listings/:id/purchases", async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "Listing not found" });
+  }
   const dbPurchaseModel =
     mongoose.models.purchase || mongoose.model("purchase", purchaseSchema);
   const dbListingModel =

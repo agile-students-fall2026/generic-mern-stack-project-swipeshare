@@ -52,7 +52,7 @@ const SaleFlow = () => {
         navigate(`/purchases/${json._id}/rate`);
         return;
       }
-      setPurchases((prev) => prev.map((p) => (p.id === json.id ? json : p)));
+      setPurchases((prev) => prev.map((p) => (p._id === json._id ? json : p)));
       if (action === "cancel") {
         const listingRes = await authFetch(`/api/listings/${id}`);
         if (listingRes.ok) setListing(await listingRes.json());

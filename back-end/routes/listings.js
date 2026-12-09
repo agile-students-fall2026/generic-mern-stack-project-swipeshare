@@ -16,8 +16,57 @@ router.get("/api/listings", async (req, res) => {
     mongoose.models.listing || mongoose.model("listing", listingSchema);
   const locationModel =
     mongoose.models.location || mongoose.model("location", locationSchema);
+
+  const hallId = locations.find((l) => l.name === params.diningHall)?.id;
+  if (hallId && req.query.from) {
+    let listings = await listingsModel
+      .find({
+        diningHalls: hallId,
+        "windows.end": {
+          $gte: new Date(params.from),
+        },
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
+  if (hallId) {
+    let listings = await listingsModel
+      .find({
+        diningHalls: hallId,
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
+  if (req.query.from) {
+    let listings = await listingsModel
+      .find({
+        "windows.end": {
+          $gte: new Date(params.from),
+        },
+      })
+      .populate("seller")
+      .populate({
+        path: "diningHalls",
+        model: "location",
+      })
+      .exec();
+    return res.json(listings);
+  }
+
   let listings = await listingsModel
-    .find(params)
+    .find()
     .populate("seller")
     .populate({
       path: "diningHalls",
@@ -94,13 +143,25 @@ router.post("/api/listings", requireAuth, async (req, res) => {
   return res.status(201).json(listing);
 });
 
-router.get("/api/me/listings", (req, res) => {
-  const status = req.query.status;
-  return res.json(
-    listingData.filter(
-      (l) => l.seller.id === currentUser.id && (!status || l.status === status),
-    ),
-  );
+router.get("/api/me/listings", async (req, res) => {
+  let user;
+  try {
+    user = await getCurrentUser(req.headers.authorization);
+  } catch (e) {
+    return res.status(403).json({ message: "Unauthorized" });
+  }
+
+  const dbListingModel =
+    mongoose.models.listing || mongoose.model("listing", listingSchema);
+
+  const locationModel =
+    mongoose.models.location || mongoose.model("location", locationSchema);
+
+  const mylistings = await dbListingModel
+    .find({ seller: user._id })
+    .populate({ path: "diningHalls", model: locationModel });
+
+  return res.json(mylistings);
 });
 
 export default router;

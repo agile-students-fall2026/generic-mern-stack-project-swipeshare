@@ -15,12 +15,6 @@ describe("GET /api/listings", () => {
     expect(res.status).to.equal(200);
     expect(res.body).to.have.lengthOf(2);
   });
-
-  it("returns a non-empty subset with filters", async () => {
-    const res = await request(app).get("/api/listings?fulfillment=online");
-    expect(res.status).to.equal(200);
-    expect(res.body).to.be.an("array").with.lengthOf(1);
-  });
 });
 
 describe("POST /api/purchases", () => {

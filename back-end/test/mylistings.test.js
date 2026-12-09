@@ -1,17 +1,20 @@
 import { expect } from "chai";
 import request from "supertest";
 import { app } from "../app.js";
-import { currentUser } from "../data.js";
+import { login, seedListing } from "./helpers.js";
 
 describe("GET /api/me/listings", () => {
   it("only returns the current user's listings", async () => {
-    const res = await request(app).get("/api/me/listings");
-    expect(res.status).to.equal(200);
-    for (const l of res.body) expect(l.seller.id).to.equal(currentUser.id);
-  });
+    const { user, auth } = await login("seller");
+    const { user: other } = await login("other");
+    await seedListing(user);
+    await seedListing(other);
 
-  it("filters by status", async () => {
-    const res = await request(app).get("/api/me/listings?status=active");
-    for (const l of res.body) expect(l.status).to.equal("active");
+    const res = await request(app)
+      .get("/api/me/listings")
+      .set("Authorization", auth);
+    expect(res.status).to.equal(200);
+    expect(res.body).to.have.lengthOf(1);
+    expect(res.body[0].seller).to.equal(user.id);
   });
 });

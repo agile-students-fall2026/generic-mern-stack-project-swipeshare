@@ -1,15 +1,15 @@
 import "./BuyerConfirmationPage.css";
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import { authFetch } from "@/lib/authFetch";
 import { useGoBack } from "@/lib/navigations";
 import { toast } from "@/lib/toast";
-import { fullNameInitial } from "@/lib/utils";
+import { displayTime, fullNameInitial } from "@/lib/utils";
 import {
   faCheckCircle,
   faCircleXmark,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { format } from "date-fns";
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router";
 
@@ -20,29 +20,6 @@ function BuyerConfirmationPage() {
   const [updating, setUpdating] = useState(false);
   const navigate = useNavigate();
   const goBack = useGoBack("/marketplace");
-
-  function stringifyDate(dateObj) {
-    let nowTime = new Date();
-    let scheduledDate = new Date(dateObj);
-    let distanceMs = scheduledDate - nowTime;
-    let distanceHrs = Math.floor(distanceMs / (1000 * 60 * 60));
-    let distanceMins = Math.floor(
-      (distanceMs % (1000 * 60 * 60)) / (1000 * 60),
-    );
-    let toReturn = "";
-
-    if (nowTime.toDateString() === scheduledDate.toDateString()) {
-      toReturn = `Today at ${format(scheduledDate, "h:mm a")}`;
-      if (distanceHrs === 0) {
-        toReturn += `, in ${distanceMins}m`;
-      } else if (distanceHrs > 0) {
-        toReturn += `, in ${distanceHrs}h ${distanceMins}m`;
-      }
-    } else {
-      toReturn = `${scheduledDate.toDateString()} at ${format(scheduledDate, "h:mm a")}`;
-    }
-    return toReturn;
-  }
 
   async function updatePurchase(action) {
     setUpdating(true);
@@ -123,7 +100,7 @@ function BuyerConfirmationPage() {
             ? purchaseDetails.diningHall.name
             : "GrubHub",
           meetupTimeString: purchaseDetails.meetAt
-            ? stringifyDate(purchaseDetails.meetAt)
+            ? displayTime(new Date(purchaseDetails.meetAt))
             : "",
           sellerPhone:
             purchaseDetails.listingId.seller.phone?.replaceAll("-", "") ?? "",
@@ -190,36 +167,49 @@ function BuyerConfirmationPage() {
             Pay by {data.paymentTypeString}
           </p>
         )}
-        {data.status === "pending" ? (
-          <>
-            <button
-              className="submit-button"
-              onClick={() => updatePurchase("complete")}
-              disabled={updating}
-            >
-              {updating ? "Updating..." : "Mark as Complete"}
-            </button>
-            <button
-              className="submit-button"
-              onClick={() => updatePurchase("cancel")}
-              disabled={updating}
-            >
-              Cancel Purchase
-            </button>
-          </>
-        ) : (
-          <p>This purchase is {data.status}.</p>
-        )}
-        {data.sellerPhone && !cancelled && (
-          <>
-            <button className="submit-button" onClick={handleCall}>
-              Call Seller
-            </button>
-            <button className="submit-button" onClick={handleText}>
-              Text Seller
-            </button>
-          </>
-        )}
+        <div className="mt-6 flex w-full max-w-xs flex-col gap-3 px-4">
+          {data.sellerPhone && !cancelled && (
+            <div className="grid grid-cols-2 gap-3">
+              <Button
+                size="lg"
+                variant="secondary"
+                className="h-12 text-base"
+                onClick={handleCall}
+              >
+                Call Seller
+              </Button>
+              <Button
+                size="lg"
+                variant="secondary"
+                className="h-12 text-base"
+                onClick={handleText}
+              >
+                Text Seller
+              </Button>
+            </div>
+          )}
+          {data.status === "pending" ? (
+            <>
+              <Button
+                size="lg"
+                className="h-12 text-base"
+                onClick={() => updatePurchase("complete")}
+                disabled={updating}
+              >
+                {updating ? "Updating..." : "Mark as Complete"}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={() => updatePurchase("cancel")}
+                disabled={updating}
+              >
+                Cancel Purchase
+              </Button>
+            </>
+          ) : (
+            <p className="text-center">This purchase is {data.status}.</p>
+          )}
+        </div>
       </div>
     </div>
   );

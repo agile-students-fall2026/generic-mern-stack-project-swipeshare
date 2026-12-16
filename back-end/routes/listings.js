@@ -100,6 +100,36 @@ router.get("/api/listings/:id/purchases", requireAuth, async (req, res) => {
   return res.json(purchases);
 });
 
+router.delete("/api/listings/:id", requireAuth, async (req, res) => {
+  if (!mongoose.isValidObjectId(req.params.id)) {
+    return res.status(404).json({ message: "Listing not found" });
+  }
+
+  const purchases = await Purchase.find({ listingId: req.params.id })
+    .sort({ createdAt: -1 })
+    .populate("buyer")
+    .populate({ path: "diningHall", model: Location })
+    .populate({
+      path: "listingId",
+      model: "listing",
+      populate: {
+        path: "seller",
+        model: "user",
+      },
+    })
+    .exec();
+
+  if (purchases.length > 0) {
+    return res.status(400).json({
+      message:
+        "This listing cannot be deleted because it has at least one active buyer. Please contact the buyer regarding cancellations",
+    });
+  }
+
+  await Listing.findByIdAndDelete(req.params.id);
+  return res.status(200).json({ message: "Listing deleted" });
+});
+
 router.post("/api/listings", requireAuth, async (req, res) => {
   const result = createListingSchema.safeParse(req.body);
   if (!result.success) {

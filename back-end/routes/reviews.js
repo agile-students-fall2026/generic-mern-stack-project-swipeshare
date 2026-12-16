@@ -36,6 +36,11 @@ router.post("/api/review", requireAuth, async (req, res) => {
   if (!isSeller && !isBuyer) {
     return res.status(403).json({ message: "Not part of this purchase" });
   }
+  if (targetPurchase.status === "cancelled") {
+    return res
+      .status(409)
+      .json({ message: "You can't review a cancelled purchase" });
+  }
   const target = isSeller ? targetPurchase.buyer : sellerId;
   const alreadyReviewed = await Review.exists({
     author: req.user._id,

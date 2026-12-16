@@ -8,10 +8,10 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import { displayTime, PAYMENT_LABELS } from "@/lib/utils";
-import { addMinutes, format, roundToNearestMinutes } from "date-fns";
+import { addDays, addMinutes, format, roundToNearestMinutes } from "date-fns";
 import { ChevronDown } from "lucide-react";
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
@@ -21,6 +21,10 @@ const fulfillmentLabels = {
   in_person: "In Person",
   online: "Grubhub Order",
 };
+
+const MAX_QUANTITY = 20;
+const MAX_DAYS_AHEAD = 30;
+const inputTime = (date) => format(date, "yyyy-MM-dd'T'HH:mm");
 
 const durations = [
   { minutes: 30, label: "30 minutes" },
@@ -51,6 +55,7 @@ const CreateListing = () => {
   const [paymentMethods, setPaymentMethods] = useState([]);
   const [quantity, setQuantity] = useState("1");
   const [submitting, setSubmitting] = useState(false);
+  const [now] = useState(() => new Date());
 
   useEffect(() => {
     async function fetchHalls() {
@@ -85,6 +90,13 @@ const CreateListing = () => {
     const end = addMinutes(start, duration);
     if (end <= new Date()) {
       toast.add({ type: "error", description: "Pick a time in the future" });
+      return;
+    }
+    if (start > addDays(new Date(), MAX_DAYS_AHEAD)) {
+      toast.add({
+        type: "error",
+        description: `Pick a time within the next ${MAX_DAYS_AHEAD} days`,
+      });
       return;
     }
     setSubmitting(true);
@@ -225,7 +237,9 @@ const CreateListing = () => {
               type="datetime-local"
               aria-label="Start time"
               className="absolute inset-0 opacity-0"
-              value={format(start, "yyyy-MM-dd'T'HH:mm")}
+              value={inputTime(start)}
+              min={inputTime(now)}
+              max={inputTime(addDays(now, MAX_DAYS_AHEAD))}
               onClick={(e) => e.currentTarget.showPicker?.()}
               onChange={(e) => {
                 if (e.target.value) setStart(new Date(e.target.value));
@@ -263,6 +277,7 @@ const CreateListing = () => {
               type="number"
               inputMode="numeric"
               min="1"
+              max={MAX_QUANTITY}
               step="1"
               required
               value={quantity}

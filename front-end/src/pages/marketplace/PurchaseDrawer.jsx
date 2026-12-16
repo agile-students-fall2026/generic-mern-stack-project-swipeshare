@@ -8,8 +8,8 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import { displayPrice, displayWindow, fullNameInitial } from "@/lib/utils";
 import { addMinutes, format, roundToNearestMinutes } from "date-fns";
 import { useState } from "react";

@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import {
   displayPaymentMethods,
   displayPrice,
@@ -19,6 +19,7 @@ const SaleFlow = () => {
   const [listing, setListing] = useState(null);
   const [purchases, setPurchases] = useState([]);
   const [updating, setUpdating] = useState(false);
+  const [error, setError] = useState(null);
 
   useEffect(() => {
     async function fetchData() {
@@ -33,7 +34,7 @@ const SaleFlow = () => {
         setListing(await listingRes.json());
         setPurchases(await purchasesRes.json());
       } catch (e) {
-        toast.add({ type: "error", description: e.message });
+        setError(e.message || "Listing not found");
       }
     }
     fetchData();
@@ -68,7 +69,7 @@ const SaleFlow = () => {
     return (
       <>
         <Header title="Listing Detail" />
-        <p className="p-4">Loading...</p>
+        <p className="p-4">{error ?? "Loading..."}</p>
       </>
     );
   }

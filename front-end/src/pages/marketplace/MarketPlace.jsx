@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import MarketList from "@/components/MarketList";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import ListFilters from "./ListFilters";
@@ -60,6 +60,13 @@ const MarketPlace = () => {
           onFilter={setFilter}
         />
         <MarketList listings={data} />
+        {data?.length === 0 && (
+          <p className="py-12 text-center text-muted-foreground">
+            {query
+              ? "No swipes match these filters"
+              : "No swipes for sale right now"}
+          </p>
+        )}
       </main>
     </>
   );

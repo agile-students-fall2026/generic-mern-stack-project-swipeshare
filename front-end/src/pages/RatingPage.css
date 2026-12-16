@@ -35,3 +35,19 @@
   border-radius: 4px;
   cursor: pointer;
 }
+
+.submit-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.comment-count,
+.rating-hint {
+  font-size: 14px;
+  color: #6b7280;
+}
+
+.comment-count {
+  width: 70%;
+  text-align: right;
+}

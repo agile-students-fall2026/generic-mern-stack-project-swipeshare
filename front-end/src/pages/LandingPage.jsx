@@ -1,4 +1,4 @@
-import { toast } from "@/components/ui/toast";
+import { toast } from "@/lib/toast";
 import { GoogleLogin } from "@react-oauth/google";
 import { Link, Navigate, useNavigate } from "react-router";
 import "./LandingPage.css";

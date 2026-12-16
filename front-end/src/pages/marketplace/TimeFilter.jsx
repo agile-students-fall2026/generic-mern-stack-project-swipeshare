@@ -1,11 +1,14 @@
 import { Button } from "@/components/ui/button";
 import { format } from "date-fns";
 import { ClockIcon } from "lucide-react";
+import { useState } from "react";
 
 const toInputValue = (iso) =>
   iso ? format(new Date(iso), "yyyy-MM-dd'T'HH:mm") : "";
 
 const TimeFilter = ({ from, time = "ASAP", onChange }) => {
+  const [earliest] = useState(() => toInputValue(new Date().toISOString()));
+
   function handleChange(e) {
     const value = e.target.value;
     const ISO = value ? new Date(value).toISOString() : null;
@@ -22,6 +25,7 @@ const TimeFilter = ({ from, time = "ASAP", onChange }) => {
         type="datetime-local"
         className="absolute inset-0 opacity-0"
         value={toInputValue(from)}
+        min={earliest}
         onClick={(e) => e.currentTarget.showPicker?.()}
         onChange={handleChange}
       />

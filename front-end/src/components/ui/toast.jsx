@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast";
 import { Toast as ToastPrimitive } from "@base-ui/react/toast";
 import { cn } from "cn";
 import {
@@ -10,8 +11,6 @@ import {
   XIcon,
 } from "lucide-react";
 import * as React from "react";
-
-const toast = ToastPrimitive.createToastManager();
 
 function ToastProvider({ ...props }) {
   return <ToastPrimitive.Provider {...props} />;
@@ -199,9 +198,6 @@ function Toaster({ children, toastManager = toast, ...props }) {
   );
 }
 
-const createToastManager = ToastPrimitive.createToastManager;
-const useToastManager = ToastPrimitive.useToastManager;
-
 export {
   Toaster,
   Toast,
@@ -213,7 +209,4 @@ export {
   ToastProvider,
   ToastTitle,
   ToastViewport,
-  createToastManager,
-  toast,
-  useToastManager,
 };

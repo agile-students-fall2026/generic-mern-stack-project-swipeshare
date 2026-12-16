@@ -4,6 +4,13 @@ import { locations } from "./locations.js";
 const id = z.string().min(1);
 const dateTime = z.iso.datetime("Times must be ISO date-times");
 const cents = z.number().int().min(0);
+const HOUR = 3600000;
+const DAY = 24 * HOUR;
+
+export const MAX_QUANTITY = 20;
+export const MAX_COMMENT_LENGTH = 500;
+export const MAX_DAYS_AHEAD = 30;
+export const MAX_WINDOW_HOURS = 24;
 
 export const fulfillments = ["in_person", "online"];
 export const paymentMethods = [
@@ -98,10 +105,26 @@ const createListingBase = {
     .int("Price must be in whole cents")
     .min(1, "Price must be more than $0"),
   paymentMethods: paymentMethodsSchema,
-  windows: windowsSchema.refine(
-    (windows) => windows.some((w) => new Date(w.end) > new Date()),
-    { message: "Pick a time in the future" },
-  ),
+  windows: windowsSchema
+    .refine((windows) => windows.some((w) => new Date(w.end) > new Date()), {
+      message: "Pick a time in the future",
+    })
+    .refine(
+      (windows) =>
+        windows.every(
+          (w) => new Date(w.start) <= Date.now() + MAX_DAYS_AHEAD * DAY,
+        ),
+      { message: `Pick a time within the next ${MAX_DAYS_AHEAD} days` },
+    )
+    .refine(
+      (windows) =>
+        windows.every(
+          (w) => new Date(w.end) - new Date(w.start) <= MAX_WINDOW_HOURS * HOUR,
+        ),
+      {
+        message: `A time window can be at most ${MAX_WINDOW_HOURS} hours long`,
+      },
+    ),
 };
 
 export const createListingSchema = z.discriminatedUnion(
@@ -129,7 +152,8 @@ export const createListingSchema = z.discriminatedUnion(
       quantity: z
         .number("Quantity is required")
         .int("Quantity must be a whole number")
-        .min(1, "Quantity must be at least 1"),
+        .min(1, "Quantity must be at least 1")
+        .max(MAX_QUANTITY, `Quantity can be at most ${MAX_QUANTITY}`),
     }),
   ],
   {
@@ -168,7 +192,13 @@ export const createPurchaseSchema = z.object({
 export const createReviewSchema = z.object({
   purchaseId: id,
   rating: z.number().int().min(-1).max(10),
-  comment: z.string().optional(),
+  comment: z
+    .string()
+    .max(
+      MAX_COMMENT_LENGTH,
+      `Comments can be at most ${MAX_COMMENT_LENGTH} characters`,
+    )
+    .optional(),
 });
 
 export const loginSchema = z.object({

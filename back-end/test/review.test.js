@@ -77,6 +77,23 @@ describe("POST /api/review", () => {
     expect(res.status).to.equal(201);
   });
 
+  it("201 on a 500-character comment", async () => {
+    const res = await request(app)
+      .post("/api/review")
+      .set("Authorization", auth)
+      .send({ purchaseId, rating: 8, comment: "a".repeat(500) });
+    expect(res.status).to.equal(201);
+  });
+
+  it("400 on a comment over 500 characters", async () => {
+    const res = await request(app)
+      .post("/api/review")
+      .set("Authorization", auth)
+      .send({ purchaseId, rating: 8, comment: "a".repeat(501) });
+    expect(res.status).to.equal(400);
+    expect(res.body.message).to.be.a("string");
+  });
+
   it("buyer's review targets the seller", async () => {
     const res = await request(app)
       .post("/api/review")

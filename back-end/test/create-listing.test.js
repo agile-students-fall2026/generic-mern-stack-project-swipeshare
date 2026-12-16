@@ -105,6 +105,16 @@ describe("Create Listing", () => {
       expect(res.body.diningHalls).to.deep.equal([]);
     });
 
+    it("accepts the largest quantity and the longest window", async () => {
+      const res = await postListing(
+        onlineBody({
+          quantity: 20,
+          windows: [{ start: hoursFromNow(1), end: hoursFromNow(25) }],
+        }),
+      );
+      expect(res.status).to.equal(201);
+    });
+
     it("gives each new listing its own id", async () => {
       const first = await postListing(inPersonBody());
       const second = await postListing(inPersonBody());
@@ -171,6 +181,28 @@ describe("Create Listing", () => {
         }),
         "windows that have all ended": inPersonBody({
           windows: [pastWindow(), pastWindow()],
+        }),
+        "a quantity above 20": onlineBody({ quantity: 21 }),
+        "a window starting in 2099": inPersonBody({
+          windows: [
+            {
+              start: "2099-01-01T12:00:00.000Z",
+              end: "2099-01-01T13:00:00.000Z",
+            },
+          ],
+        }),
+        "a window starting more than 30 days ahead": inPersonBody({
+          windows: [
+            { start: hoursFromNow(31 * 24), end: hoursFromNow(31 * 24 + 1) },
+          ],
+        }),
+        "a window 100 days long": inPersonBody({
+          windows: [
+            { start: hoursFromNow(1), end: hoursFromNow(1 + 100 * 24) },
+          ],
+        }),
+        "a window longer than 24 hours": inPersonBody({
+          windows: [{ start: hoursFromNow(1), end: hoursFromNow(26) }],
         }),
       };
 

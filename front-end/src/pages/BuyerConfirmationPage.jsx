@@ -140,7 +140,8 @@ function BuyerConfirmationPage() {
           meetupTimeString: purchaseDetails.meetAt
             ? stringifyDate(purchaseDetails.meetAt)
             : "",
-          sellerPhone: purchaseDetails.listingId.seller.phone.replace("-", ""),
+          sellerPhone:
+            purchaseDetails.listingId.seller.phone?.replaceAll("-", "") ?? "",
           paymentTypeString: paymentTypeString,
         });
       });
@@ -179,12 +180,16 @@ function BuyerConfirmationPage() {
         <button className="submit-button" onClick={handleCancel}>
           Cancel Purchase
         </button>
-        <button className="submit-button" onClick={handleCall}>
-          Call Seller
-        </button>
-        <button className="submit-button" onClick={handleText}>
-          Text Seller
-        </button>
+        {data.sellerPhone && (
+          <>
+            <button className="submit-button" onClick={handleCall}>
+              Call Seller
+            </button>
+            <button className="submit-button" onClick={handleText}>
+              Text Seller
+            </button>
+          </>
+        )}
       </div>
     </div>
   );

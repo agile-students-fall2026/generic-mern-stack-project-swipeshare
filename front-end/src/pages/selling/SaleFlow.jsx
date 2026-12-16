@@ -133,15 +133,17 @@ const SaleFlow = () => {
 
             {sale.status === "pending" ? (
               <div className="w-full flex flex-col gap-3">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="h-12 text-base"
-                  nativeButton={false}
-                  render={<a href={`tel:${sale.buyer.phone}`} />}
-                >
-                  <Phone /> Call Buyer
-                </Button>
+                {sale.buyer.phone && (
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="h-12 text-base"
+                    nativeButton={false}
+                    render={<a href={`tel:${sale.buyer.phone}`} />}
+                  >
+                    <Phone /> Call Buyer
+                  </Button>
+                )}
                 <Button
                   size="lg"
                   className="h-12 text-base"

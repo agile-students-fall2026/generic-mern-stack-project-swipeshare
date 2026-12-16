@@ -1,4 +1,5 @@
 import { Header } from "@/components/Header";
+import { Button } from "@/components/ui/button";
 import { authFetch } from "@/lib/authFetch";
 import { toast } from "@/lib/toast";
 import {
@@ -8,18 +9,23 @@ import {
 } from "@/lib/utils";
 import { Star } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useParams } from "react-router";
+import { Link, useParams } from "react-router";
 import PurchaseDrawer from "./PurchaseDrawer";
 import TimeSlots from "./TimeSlots";
 
 const SwipeDetail = () => {
   const { id } = useParams();
   const [data, setData] = useState(null);
+  const [meId, setMeId] = useState(null);
 
   useEffect(() => {
     async function fetchData() {
       try {
-        const res = await authFetch(`/api/listings/${id}`);
+        const [res, meRes] = await Promise.all([
+          authFetch(`/api/listings/${id}`),
+          authFetch("/api/me"),
+        ]);
+        if (meRes.ok) setMeId((await meRes.json())._id);
         if (!res.ok) {
           toast.add({
             type: "error",
@@ -69,7 +75,20 @@ const SwipeDetail = () => {
           )}
           <TimeSlots listing={data} />
           <h1 className="text-6xl font-medium">${displayPrice(data.price)}</h1>
-          <PurchaseDrawer listing={data} />
+          {meId && data.seller._id === meId ? (
+            <div className="flex flex-col items-center gap-2">
+              <p className="text-lg font-medium">This is your listing</p>
+              <Button
+                size="lg"
+                nativeButton={false}
+                render={<Link to={`/my-listings/${id}`} />}
+              >
+                Go to its sale page
+              </Button>
+            </div>
+          ) : (
+            <PurchaseDrawer listing={data} />
+          )}
           <div className="flex flex-col gap-1 items-center justify-center">
             <p className="text-md font-medium">Supported Payment Methods</p>
             <p>{displayPaymentMethods(data.paymentMethods)}</p>

@@ -74,6 +74,15 @@ const SaleFlow = () => {
     );
   }
 
+  async function handleRemove() {
+    const response = await authFetch(`/api/listings/${id}`, {
+      method: "DELETE",
+    });
+    const json = await response.json();
+    toast.add({ type: "success", description: json.message });
+    navigate("/");
+  }
+
   console.log("Listing:", listing);
   console.log("Purchases:", purchases);
 
@@ -100,6 +109,9 @@ const SaleFlow = () => {
             {sales.length === 0 && (
               <p className="text-muted-foreground">Waiting for a buyer</p>
             )}
+            <Button variant="destructive" onClick={handleRemove}>
+              Remove this Listing
+            </Button>
           </div>
         )}
 

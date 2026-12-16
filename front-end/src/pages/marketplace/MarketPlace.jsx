@@ -60,6 +60,13 @@ const MarketPlace = () => {
           onFilter={setFilter}
         />
         <MarketList listings={data} />
+        {data?.length === 0 && (
+          <p className="py-12 text-center text-muted-foreground">
+            {query
+              ? "No swipes match these filters"
+              : "No swipes for sale right now"}
+          </p>
+        )}
       </main>
     </>
   );

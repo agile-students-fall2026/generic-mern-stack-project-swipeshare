@@ -1,10 +1,14 @@
 import { toast } from "@/components/ui/toast";
 import { GoogleLogin } from "@react-oauth/google";
-import { Link, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import "./LandingPage.css";
 
 function LandingPage() {
   const navigate = useNavigate();
+
+  if (localStorage.getItem("token")) {
+    return <Navigate to="/select-user-type" replace />;
+  }
 
   // Google gives us a token after the user picks their account.
   // We send it to our backend, which checks it with Google and sends

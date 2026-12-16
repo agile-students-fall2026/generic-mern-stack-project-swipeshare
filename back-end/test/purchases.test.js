@@ -6,7 +6,8 @@ import { login, seedListing, unknownId } from "./helpers.js";
 let auth;
 
 const createPurchase = async () => {
-  const { user, auth: token } = await login();
+  const { user } = await login("seller");
+  const { auth: token } = await login();
   auth = token;
   const listing = await seedListing(user);
   const res = await request(app)

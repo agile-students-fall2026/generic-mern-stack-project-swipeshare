@@ -20,6 +20,9 @@ router.post("/api/purchases", requireAuth, async (req, res) => {
   if (!listing) {
     return res.status(404).json({ message: "Listing not found" });
   }
+  if (listing.seller.equals(req.user._id)) {
+    return res.status(403).json({ message: "You can't buy your own listing" });
+  }
   const online = listing.fulfillment === "online";
   const claimed = await Listing.findOneAndUpdate(
     online

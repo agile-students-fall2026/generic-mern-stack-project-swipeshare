@@ -78,7 +78,8 @@ describe("GET /api/listings", () => {
 
 describe("POST /api/purchases", () => {
   it("returns 201 with a purchase", async () => {
-    const { user, auth } = await login();
+    const { user } = await login("seller");
+    const { auth } = await login();
     const listing = await seedListing(user);
     const res = await request(app)
       .post("/api/purchases")

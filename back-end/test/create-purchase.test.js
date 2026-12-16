@@ -90,6 +90,14 @@ describe("POST /api/purchases (create)", () => {
     });
   });
 
+  it("403 when buying your own listing", async () => {
+    const listing = await seedListing(seller.user);
+    const res = await buy(listing.id, seller.auth);
+    expect(res.status).to.equal(403);
+    expect(res.body.message).to.equal("You can't buy your own listing");
+    expect((await listingNow(listing.id)).status).to.equal("active");
+  });
+
   it("404 for an unknown listing", async () => {
     const res = await buy(unknownId());
     expect(res.status).to.equal(404);

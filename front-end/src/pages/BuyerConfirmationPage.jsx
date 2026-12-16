@@ -1,7 +1,13 @@
 import "./BuyerConfirmationPage.css";
+import { Header } from "@/components/Header";
 import { authFetch } from "@/lib/authFetch";
 import { useGoBack } from "@/lib/navigations";
-import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
+import { toast } from "@/lib/toast";
+import { fullNameInitial } from "@/lib/utils";
+import {
+  faCheckCircle,
+  faCircleXmark,
+} from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { format } from "date-fns";
 import { useEffect, useState } from "react";
@@ -9,12 +15,9 @@ import { useNavigate, useParams } from "react-router";
 
 function BuyerConfirmationPage() {
   const { id } = useParams();
-  const [data, setData] = useState({
-    sellerName: " ",
-    meetupLocation: " ",
-    meetupTimeString: " ",
-    sellerPhone: " ",
-  });
+  const [data, setData] = useState(null);
+  const [error, setError] = useState(null);
+  const [updating, setUpdating] = useState(false);
   const navigate = useNavigate();
   const goBack = useGoBack("/marketplace");
 
@@ -41,44 +44,25 @@ function BuyerConfirmationPage() {
     return toReturn;
   }
 
-  function handleComplete() {
-    authFetch(`/api/purchases/${id}/complete`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        purchaseId: id,
-      }),
-    }).then((r) => {
-      if (!r.ok) {
-        console.error("Failed to mark purchase as complete");
-        return;
-      }
-      r.json().then((data) => {
-        navigate(`/purchases/${data._id}/rate`, { replace: true });
+  async function updatePurchase(action) {
+    setUpdating(true);
+    try {
+      const r = await authFetch(`/api/purchases/${id}/${action}`, {
+        method: "POST",
       });
-    });
-  }
-
-  function handleCancel() {
-    authFetch(`/api/purchases/${id}/cancel`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        purchaseId: id,
-      }),
-    }).then((r) => {
+      const json = await r.json().catch(() => null);
       if (!r.ok) {
-        console.error("Failed to cancel purchase");
-        return;
+        throw new Error(json?.message ?? "Couldn't update this purchase");
       }
-      r.json().then(() => {
+      if (action === "complete") {
+        navigate(`/purchases/${json._id}/rate`, { replace: true });
+      } else {
         goBack();
-      });
-    });
+      }
+    } catch (e) {
+      toast.add({ type: "error", description: e.message });
+      setUpdating(false);
+    }
   }
 
   function handleCall() {
@@ -95,9 +79,12 @@ function BuyerConfirmationPage() {
       headers: {
         "Content-Type": "application/json",
       },
-    }).then((r) => {
+    }).then(async (r) => {
       if (!r.ok) {
-        console.error("Failed to fetch purchase details");
+        const message =
+          (await r.json().catch(() => null))?.message ?? "Purchase not found";
+        setError(message);
+        toast.add({ type: "error", description: message });
         return;
       }
 
@@ -130,10 +117,8 @@ function BuyerConfirmationPage() {
         }
 
         setData({
-          sellerName:
-            purchaseDetails.listingId.seller.firstName +
-            " " +
-            purchaseDetails.listingId.seller.lastInitial,
+          sellerName: fullNameInitial(purchaseDetails.listingId.seller),
+          inPerson: purchaseDetails.listingId.fulfillment === "in_person",
           meetupLocation: purchaseDetails.diningHall
             ? purchaseDetails.diningHall.name
             : "GrubHub",
@@ -149,45 +134,83 @@ function BuyerConfirmationPage() {
     });
   }, [id]);
 
+  if (error) {
+    return (
+      <div>
+        <Header title="Purchase" />
+        <p className="p-4 text-center">{error}</p>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div>
+        <Header title="Purchase" />
+        <p className="p-4">Loading...</p>
+      </div>
+    );
+  }
+
+  const cancelled = data.status === "cancelled";
+  const heading = cancelled
+    ? "Cancelled"
+    : data.status === "completed"
+      ? "Completed"
+      : "Confirmed";
+
   return (
     <div>
-      {/* <Header title="Purchase Confirmed" showBack={false}/> */}
+      <Header title="Purchase" />
       <div className="confirmation-container">
         <div className="confirmation-icon-container">
           <FontAwesomeIcon
-            icon={faCheckCircle}
+            icon={cancelled ? faCircleXmark : faCheckCircle}
             className="confirmation-icon"
-            style={{ fontSize: "80px", color: "forestGreen" }}
+            style={{
+              fontSize: "80px",
+              color: cancelled ? "gray" : "forestGreen",
+            }}
           />
           <p className="confirmation-message">
             Purchase
             <br />
-            Confirmed
+            {heading}
           </p>
         </div>
         <p className="confirmation-meetup-name">
-          {data.meetupTimeString
-            ? "Meet " + data.sellerName + ". outside"
-            : data.sellerName + " will purchase from"}
+          {data.inPerson
+            ? `Meet ${data.sellerName} outside`
+            : `${data.sellerName} will purchase from`}
         </p>
         <p className="confirmation-meetup-location">{data.meetupLocation}</p>
         <p className="confirmation-meetup-time">{data.meetupTimeString}</p>
-        <p className="confirmation-payment-methods">
-          Pay by {data.paymentTypeString}
-        </p>
+        {data.paymentTypeString && (
+          <p className="confirmation-payment-methods">
+            Pay by {data.paymentTypeString}
+          </p>
+        )}
         {data.status === "pending" ? (
           <>
-            <button className="submit-button" onClick={handleComplete}>
-              Mark as Complete
+            <button
+              className="submit-button"
+              onClick={() => updatePurchase("complete")}
+              disabled={updating}
+            >
+              {updating ? "Updating..." : "Mark as Complete"}
             </button>
-            <button className="submit-button" onClick={handleCancel}>
+            <button
+              className="submit-button"
+              onClick={() => updatePurchase("cancel")}
+              disabled={updating}
+            >
               Cancel Purchase
             </button>
           </>
         ) : (
-          data.status && <p>This purchase is {data.status}.</p>
+          <p>This purchase is {data.status}.</p>
         )}
-        {data.sellerPhone && (
+        {data.sellerPhone && !cancelled && (
           <>
             <button className="submit-button" onClick={handleCall}>
               Call Seller

@@ -42,10 +42,11 @@ router.get("/api/listings", async (req, res) => {
     const hallId = locations.find((l) => l.name === diningHall).id;
     filter.$or = [{ fulfillment: "online" }, { diningHalls: hallId }];
   }
-  // Without "from", only listings with a window that hasn't ended yet
   filter.windows = {
     $elemMatch: {
-      end: { $gte: from ? new Date(from) : new Date() },
+      end: {
+        $gte: new Date(Math.max(from ? Date.parse(from) : 0, Date.now())),
+      },
       ...(to && { start: { $lte: new Date(to) } }),
     },
   };

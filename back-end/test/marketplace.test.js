@@ -75,6 +75,21 @@ describe("GET /api/listings", () => {
     );
   });
 
+  it("a past from does not bring back listings that have ended", async () => {
+    await seedListing(user, {
+      windows: [
+        {
+          start: new Date(Date.now() - 7200000),
+          end: new Date(Date.now() - 3600000),
+        },
+      ],
+    });
+    const lastWeek = new Date(Date.now() - 7 * 86400000).toISOString();
+    expect(ids(await get({ from: lastWeek }))).to.deep.equal(
+      [inPerson.id, online.id].sort(),
+    );
+  });
+
   for (const query of [
     { fulfillment: "delivery" },
     { diningHall: "Nowhere Hall" },

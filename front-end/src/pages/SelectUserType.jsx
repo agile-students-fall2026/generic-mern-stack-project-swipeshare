@@ -6,7 +6,7 @@ import "./SelectUserType.css";
 function SelectUserType() {
   return (
     <>
-      <Header title="Select User Type" showLogout />
+      <Header title="Select User Type" showBack={false} showLogout />
 
       <main className="select-page">
         <section className="select-option">

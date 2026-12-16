@@ -6,15 +6,39 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { displayPrice, fullNameInitial } from "@/lib/utils";
+import {
+  displayPrice,
+  displayTime,
+  displayWindow,
+  fullNameInitial,
+} from "@/lib/utils";
+import { differenceInHours, format } from "date-fns";
 import { Star } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
+
+const nextWindow = (windows, now) =>
+  windows
+    .map((w) => ({ start: new Date(w.start), end: new Date(w.end) }))
+    .filter((w) => w.end > now)
+    .sort((a, b) => a.start - b.start)[0];
+
+const availability = (window, now) => {
+  if (window.start > now) return displayWindow(window);
+  const until =
+    differenceInHours(window.end, now) < 24
+      ? format(window.end, "h:mm a")
+      : displayTime(window.end);
+  return `Available now until ${until}`;
+};
 
 const MarketList = ({
   listings,
   basePath = "/listings",
   showStatus = false,
 }) => {
+  const [now] = useState(() => new Date());
+
   return (
     <>
       <div className="flex flex-col gap-2">
@@ -27,6 +51,11 @@ const MarketList = ({
             listing.fulfillment === "in_person"
               ? listing.diningHalls.map((h) => h.name).join(", ")
               : "Any GrubHub on-campus dining";
+          const next = nextWindow(listing.windows ?? [], now);
+          const details = [
+            next && availability(next, now),
+            listing.fulfillment === "online" && `${listing.quantity} left`,
+          ].filter(Boolean);
           return (
             <Card key={listing._id} className="relative">
               <Link
@@ -62,6 +91,11 @@ const MarketList = ({
               </CardHeader>
               <CardContent>
                 <p>{diningHalls}</p>
+                {details.length > 0 && (
+                  <p className="text-sm text-muted-foreground">
+                    {details.join(" · ")}
+                  </p>
+                )}
               </CardContent>
             </Card>
           );

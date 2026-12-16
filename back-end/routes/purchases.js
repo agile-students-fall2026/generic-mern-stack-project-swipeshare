@@ -20,6 +20,27 @@ router.post("/api/purchases", requireAuth, async (req, res) => {
   if (!listing) {
     return res.status(404).json({ message: "Listing not found" });
   }
+  if (listing.seller.equals(req.user._id)) {
+    return res.status(403).json({ message: "You can't buy your own listing" });
+  }
+  const now = new Date();
+  if (!listing.windows.some((w) => w.end > now)) {
+    return res.status(409).json({ message: "Listing is no longer available" });
+  }
+  const { diningHallId, meetAt } = result.data;
+  if (diningHallId && !listing.diningHalls.includes(diningHallId)) {
+    return res
+      .status(400)
+      .json({ message: "Pick one of the listing's dining halls" });
+  }
+  if (meetAt) {
+    const t = new Date(meetAt);
+    if (!listing.windows.some((w) => w.start <= t && t < w.end && t > now)) {
+      return res
+        .status(400)
+        .json({ message: "Pick a time in one of the listing's windows" });
+    }
+  }
   const online = listing.fulfillment === "online";
   const claimed = await Listing.findOneAndUpdate(
     online

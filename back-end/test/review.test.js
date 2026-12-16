@@ -126,6 +126,21 @@ describe("POST /api/review", () => {
     expect(res.status).to.equal(403);
   });
 
+  it("409 for a cancelled purchase", async () => {
+    await mongoose.connection
+      .collection("purchases")
+      .updateOne(
+        { _id: new mongoose.Types.ObjectId(purchaseId) },
+        { $set: { status: "cancelled" } },
+      );
+    const res = await request(app)
+      .post("/api/review")
+      .set("Authorization", buyer.auth)
+      .send({ purchaseId, rating: 8 });
+    expect(res.status).to.equal(409);
+    expect(res.body.message).to.equal("You can't review a cancelled purchase");
+  });
+
   it("409 when the same person reviews the purchase twice", async () => {
     const first = await request(app)
       .post("/api/review")

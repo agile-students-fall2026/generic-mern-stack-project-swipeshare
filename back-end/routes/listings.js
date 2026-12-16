@@ -42,14 +42,13 @@ router.get("/api/listings", async (req, res) => {
     const hallId = locations.find((l) => l.name === diningHall).id;
     filter.$or = [{ fulfillment: "online" }, { diningHalls: hallId }];
   }
-  if (from || to) {
-    filter.windows = {
-      $elemMatch: {
-        ...(from && { end: { $gte: new Date(from) } }),
-        ...(to && { start: { $lte: new Date(to) } }),
-      },
-    };
-  }
+  // Without "from", only listings with a window that hasn't ended yet
+  filter.windows = {
+    $elemMatch: {
+      end: { $gte: from ? new Date(from) : new Date() },
+      ...(to && { start: { $lte: new Date(to) } }),
+    },
+  };
 
   const listings = await Listing.find(filter)
     .populate("seller")
@@ -87,6 +86,7 @@ router.get("/api/listings/:id/purchases", requireAuth, async (req, res) => {
   const purchases = await Purchase.find({ listingId: req.params.id })
     .sort({ createdAt: -1 })
     .populate("buyer")
+    .populate({ path: "diningHall", model: Location })
     .populate({
       path: "listingId",
       model: "listing",

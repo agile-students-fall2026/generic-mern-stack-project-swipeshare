@@ -122,8 +122,8 @@ const SaleFlow = () => {
               </div>
               <p className="text-lg">Purchased this Swipe</p>
               <p className="text-sm text-muted-foreground text-center">
-                {sale.fulfillment === "in_person"
-                  ? `Meet at ${sale.diningHall.name}, ${displayTime(new Date(sale.meetAt))}`
+                {listing.fulfillment === "in_person"
+                  ? `Meet at ${sale.diningHall?.name ?? "the dining hall"}${sale.meetAt ? `, ${displayTime(new Date(sale.meetAt))}` : ""}`
                   : "Place a Grubhub pickup order for them, then text them the order number."}
               </p>
             </div>
@@ -133,15 +133,17 @@ const SaleFlow = () => {
 
             {sale.status === "pending" ? (
               <div className="w-full flex flex-col gap-3">
-                <Button
-                  size="lg"
-                  variant="secondary"
-                  className="h-12 text-base"
-                  nativeButton={false}
-                  render={<a href={`tel:${sale.buyer.phone}`} />}
-                >
-                  <Phone /> Call Buyer
-                </Button>
+                {sale.buyer.phone && (
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="h-12 text-base"
+                    nativeButton={false}
+                    render={<a href={`tel:${sale.buyer.phone}`} />}
+                  >
+                    <Phone /> Call Buyer
+                  </Button>
+                )}
                 <Button
                   size="lg"
                   className="h-12 text-base"

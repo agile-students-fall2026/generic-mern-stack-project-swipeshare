@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import { Button } from "@/components/ui/button";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import {
   displayPaymentMethods,
   displayPrice,

@@ -6,8 +6,8 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import { CheckIcon, MapPinIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 

@@ -1,7 +1,7 @@
 import { Header } from "@/components/Header";
 import MarketList from "@/components/MarketList";
-import { toast } from "@/components/ui/toast";
 import { authFetch } from "@/lib/authFetch";
+import { toast } from "@/lib/toast";
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
 import ListFilters from "./ListFilters";

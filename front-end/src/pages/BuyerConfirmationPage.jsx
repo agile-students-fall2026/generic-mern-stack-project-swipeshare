@@ -143,6 +143,7 @@ function BuyerConfirmationPage() {
           sellerPhone:
             purchaseDetails.listingId.seller.phone?.replaceAll("-", "") ?? "",
           paymentTypeString: paymentTypeString,
+          status: purchaseDetails.status,
         });
       });
     });
@@ -174,12 +175,18 @@ function BuyerConfirmationPage() {
         <p className="confirmation-payment-methods">
           Pay by {data.paymentTypeString}
         </p>
-        <button className="submit-button" onClick={handleComplete}>
-          Mark as Complete
-        </button>
-        <button className="submit-button" onClick={handleCancel}>
-          Cancel Purchase
-        </button>
+        {data.status === "pending" ? (
+          <>
+            <button className="submit-button" onClick={handleComplete}>
+              Mark as Complete
+            </button>
+            <button className="submit-button" onClick={handleCancel}>
+              Cancel Purchase
+            </button>
+          </>
+        ) : (
+          data.status && <p>This purchase is {data.status}.</p>
+        )}
         {data.sellerPhone && (
           <>
             <button className="submit-button" onClick={handleCall}>

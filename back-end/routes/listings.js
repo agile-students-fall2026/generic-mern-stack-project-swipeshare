@@ -87,6 +87,7 @@ router.get("/api/listings/:id/purchases", requireAuth, async (req, res) => {
   const purchases = await Purchase.find({ listingId: req.params.id })
     .sort({ createdAt: -1 })
     .populate("buyer")
+    .populate({ path: "diningHall", model: Location })
     .populate({
       path: "listingId",
       model: "listing",

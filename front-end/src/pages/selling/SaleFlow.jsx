@@ -122,8 +122,8 @@ const SaleFlow = () => {
               </div>
               <p className="text-lg">Purchased this Swipe</p>
               <p className="text-sm text-muted-foreground text-center">
-                {sale.fulfillment === "in_person"
-                  ? `Meet at ${sale.diningHall.name}, ${displayTime(new Date(sale.meetAt))}`
+                {listing.fulfillment === "in_person"
+                  ? `Meet at ${sale.diningHall?.name ?? "the dining hall"}${sale.meetAt ? `, ${displayTime(new Date(sale.meetAt))}` : ""}`
                   : "Place a Grubhub pickup order for them, then text them the order number."}
               </p>
             </div>

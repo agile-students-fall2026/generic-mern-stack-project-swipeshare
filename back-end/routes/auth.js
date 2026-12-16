@@ -40,4 +40,14 @@ router.get("/api/me", requireAuth, (req, res) => {
   res.json(req.user);
 });
 
+router.post("/api/me/phone", requireAuth, async (req, res) => {
+  const { phone } = req.body ?? {};
+  if (typeof phone !== "string") {
+    return res.status(400).json({ message: "Phone must be a string" });
+  }
+  req.user.phone = phone;
+  await req.user.save();
+  res.json(req.user);
+});
+
 export default router;

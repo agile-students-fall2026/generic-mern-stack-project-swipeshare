@@ -56,6 +56,7 @@ const CreateListing = () => {
   const [quantity, setQuantity] = useState("1");
   const [submitting, setSubmitting] = useState(false);
   const [now] = useState(() => new Date());
+  const [currUser, setCurrUser] = useState(null);
 
   useEffect(() => {
     async function fetchHalls() {
@@ -122,6 +123,48 @@ const CreateListing = () => {
       setSubmitting(false);
     }
   }
+
+  let updatePhoneElems = null;
+  if (currUser) {
+    let phonePlaceholder = currUser.phone || "Enter your phone number";
+    updatePhoneElems = (
+      <div className="flex flex-col gap-2">
+        <p className="text-center text-lg font-medium">Phone Number</p>
+        <p className="text-center text-sm text-muted-foreground">Keep your phone number up to date, so that the buyer can reach you.</p>
+        <input type="tel" id="phone" name="phone" placeholder={phonePlaceholder} className="h-12 rounded-lg bg-secondary px-2.5 text-base font-medium text-secondary-foreground" />
+        <Button type="button" size="lg" className="h-12 w-min text-base" onClick={async () => {
+          const phoneInput = document.getElementById("phone");
+          const phone = phoneInput.value;
+          try {
+            const res = await authFetch("/api/me/phone", {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ phone }),
+            });
+            if (!res.ok) throw new Error((await res.json())?.message);
+            setCurrUser(await res.json());
+            toast.add({ type: "success", description: "Phone number updated successfully." });
+          } catch (e) {
+            toast.add({ type: "error", description: e.message });
+          }
+        }}>Update</Button>
+      </div>
+    );
+  }
+
+  async function fetchCurrUser() {
+    try {
+      const res = await authFetch("/api/me");
+      if (!res.ok) throw new Error((await res.json())?.message);
+      setCurrUser(await res.json());
+    } catch (e) {
+      toast.add({ type: "error", description: e.message });
+    }
+  }
+
+  useEffect(() => {
+    fetchCurrUser();
+  }, []);
 
   return (
     <>
@@ -306,7 +349,7 @@ const CreateListing = () => {
             ))}
           </div>
         </div>
-
+        {updatePhoneElems}
         <div className="flex flex-col gap-2">
           <Button
             type="submit"

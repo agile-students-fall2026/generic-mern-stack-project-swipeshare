@@ -56,6 +56,7 @@ const CreateListing = () => {
   const [quantity, setQuantity] = useState("1");
   const [submitting, setSubmitting] = useState(false);
   const [now] = useState(() => new Date());
+  const [currUser, setCurrUser] = useState(null);
 
   useEffect(() => {
     async function fetchHalls() {
@@ -122,6 +123,79 @@ const CreateListing = () => {
       setSubmitting(false);
     }
   }
+
+  const updatePhone = async () => {
+    const phoneInput = document.getElementById("phone");
+    const phone = phoneInput.value;
+    try {
+      const res = await authFetch("/api/me/phone", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ phone }),
+      });
+      if (!res.ok) throw new Error((await res.json())?.message);
+      setCurrUser(await res.json());
+      toast.add({
+        type: "success",
+        description: "Phone number updated successfully.",
+      });
+    } catch (e) {
+      toast.add({ type: "error", description: e.message });
+    }
+  };
+
+  let updatePhoneElems = null;
+  if (currUser) {
+    let phonePlaceholder = currUser.phone || "Enter your phone number";
+    updatePhoneElems = (
+      <form className="flex flex-col gap-2">
+        <p className="text-center text-lg font-medium">Phone Number</p>
+        <p className="text-center text-sm text-muted-foreground">
+          Keep your phone number up to date, so that the buyer can reach you.
+        </p>
+        <span className="flex gap-2">
+          <input
+            type="number"
+            id="phone"
+            name="phone"
+            placeholder={phonePlaceholder}
+            className="h-12 rounded-lg bg-secondary px-2.5 text-base font-medium text-secondary-foreground w-full"
+            onKeyPress={(event) => {
+              if (!/[0-9]/.test(event.key)) {
+                event.preventDefault();
+              }
+              if (event.key === "Enter") {
+                event.preventDefault();
+                updatePhone();
+              }
+            }}
+          />
+          <Button
+            type="button"
+            size="lg"
+            className="h-12 w-min text-base"
+            onClick={updatePhone}
+          >
+            Update
+          </Button>
+        </span>
+      </form>
+    );
+  }
+
+  async function fetchCurrUser() {
+    try {
+      const res = await authFetch("/api/me");
+      if (!res.ok) throw new Error((await res.json())?.message);
+      setCurrUser(await res.json());
+    } catch (e) {
+      toast.add({ type: "error", description: e.message });
+    }
+  }
+
+  useEffect(() => {
+    fetchCurrUser();
+  }, []);
 
   return (
     <>
@@ -306,7 +380,6 @@ const CreateListing = () => {
             ))}
           </div>
         </div>
-
         <div className="flex flex-col gap-2">
           <Button
             type="submit"
@@ -322,6 +395,7 @@ const CreateListing = () => {
           </p>
         </div>
       </form>
+      {updatePhoneElems}
     </>
   );
 };

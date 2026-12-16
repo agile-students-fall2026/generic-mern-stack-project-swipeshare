@@ -142,7 +142,7 @@ const CreateListing = () => {
     } catch (e) {
       toast.add({ type: "error", description: e.message });
     }
-  }
+  };
 
   let updatePhoneElems = null;
   if (currUser) {

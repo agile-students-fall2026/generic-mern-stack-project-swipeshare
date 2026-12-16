@@ -1,6 +1,7 @@
 import { expect } from "chai";
 import mongoose from "mongoose";
 import request from "supertest";
+import { locations } from "../../shared/locations.js";
 import { app } from "../app.js";
 import { login, seedListing, unknownId } from "./helpers.js";
 
@@ -95,6 +96,56 @@ describe("POST /api/purchases (create)", () => {
     const res = await buy(listing.id, seller.auth);
     expect(res.status).to.equal(403);
     expect(res.body.message).to.equal("You can't buy your own listing");
+    expect((await listingNow(listing.id)).status).to.equal("active");
+  });
+
+  it("409 when every window has ended", async () => {
+    const listing = await seedListing(seller.user, {
+      windows: [
+        {
+          start: new Date(Date.now() - 7200000),
+          end: new Date(Date.now() - 3600000),
+        },
+      ],
+    });
+    const res = await buy(listing.id);
+    expect(res.status).to.equal(409);
+    expect((await listingNow(listing.id)).status).to.equal("active");
+  });
+
+  it("201 with a hall and time from the listing", async () => {
+    const listing = await seedListing(seller.user);
+    const res = await request(app)
+      .post("/api/purchases")
+      .set("Authorization", buyer.auth)
+      .send({
+        listingId: listing.id,
+        diningHallId: locations[0].id,
+        meetAt: new Date(Date.now() + 5400000).toISOString(),
+      });
+    expect(res.status).to.equal(201);
+  });
+
+  it("400 for a hall the listing doesn't offer", async () => {
+    const listing = await seedListing(seller.user);
+    const res = await request(app)
+      .post("/api/purchases")
+      .set("Authorization", buyer.auth)
+      .send({ listingId: listing.id, diningHallId: locations[1].id });
+    expect(res.status).to.equal(400);
+    expect((await listingNow(listing.id)).status).to.equal("active");
+  });
+
+  it("400 for a meet time outside the listing's windows", async () => {
+    const listing = await seedListing(seller.user);
+    const res = await request(app)
+      .post("/api/purchases")
+      .set("Authorization", buyer.auth)
+      .send({
+        listingId: listing.id,
+        meetAt: new Date(Date.now() + 86400000).toISOString(),
+      });
+    expect(res.status).to.equal(400);
     expect((await listingNow(listing.id)).status).to.equal("active");
   });
 

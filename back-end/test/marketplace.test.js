@@ -35,6 +35,19 @@ describe("GET /api/listings", () => {
     expect(ids(res)).to.deep.equal([inPerson.id, online.id].sort());
   });
 
+  it("leaves out listings whose windows have all ended", async () => {
+    await seedListing(user, {
+      windows: [
+        {
+          start: new Date(Date.now() - 7200000),
+          end: new Date(Date.now() - 3600000),
+        },
+      ],
+    });
+    const res = await get({});
+    expect(ids(res)).to.deep.equal([inPerson.id, online.id].sort());
+  });
+
   it("filters by fulfillment", async () => {
     const res = await get({ fulfillment: "online" });
     expect(ids(res)).to.deep.equal([online.id]);
